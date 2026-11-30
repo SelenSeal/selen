@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/banner.jpg" alt="SELEN, the sealed layer for Robinhood Chain" width="100%"></p>
+
 # SELEN
 
 Private proof-of-work chain. Every transfer hides sender (ring of 16, MLSAG), receiver (one-time keys; ML-KEM-768 capsules on `selenq1` addresses) and amount (Pedersen commitments + 48-bit range proofs). Argon2id proof of work, no trusted setup, no block signers.
