@@ -111,8 +111,8 @@ function footer() {
       </div>
       <div class="cols">
         <div><h5>Network</h5><a href="/explorer">Explorer</a><a href="/dashboard">SELEN App</a><a href="/wallet">Wallet</a><a href="/dashboard#/faucet">Test coins</a></div>
-        <div><h5>Learn</h5><a href="/docs">Documentation</a><a href="/verify">Verify</a><a href="/whitepaper">Whitepaper</a><a href="/#lifecycle">How a payment works</a></div>
-        <div><h5>Project</h5><a href="/#roadmap">Roadmap</a><a href="/#faq">FAQ</a><a href="/docs#api">Node API</a></div>
+        <div><h5>Learn</h5><a href="/docs">Documentation</a><a href="/verify">Verify</a><a href="/whitepaper">Whitepaper</a><a href="/#pay">How a payment works</a></div>
+        <div><h5>Project</h5><a href="/#roadmap">Roadmap</a><a href="/#why">Why SELEN</a><a href="/docs#api">Node API</a></div>
         <div><h5>Elsewhere</h5>${S.x ? `<a href="${esc(S.x)}" target="_blank" rel="noopener">X</a>` : soon("X")}${S.github ? `<a href="${esc(S.github)}" target="_blank" rel="noopener">GitHub</a>` : soon("GitHub")}</div>
       </div>
     </div>
