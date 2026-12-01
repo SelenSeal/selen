@@ -1,5 +1,5 @@
-// SELEN verify page: the shared nav, then live numbers from the node (status, Private Swap contract state read on
-// Robinhood Chain by the node, Think) every 20 seconds, the $SELEN contract once it is set, and copy buttons.
+// SELEN verify page: the shared nav, then live numbers (Pay, Private Swap contract state read on Robinhood Chain,
+// Think and its prices) every 20 seconds, the $SELEN contract once it is set, and copy buttons.
 import { $, $$, api, esc, num, copy } from "/js/common.js";
 
 const S = window.SITE || {};
@@ -31,19 +31,16 @@ $$(".sec-head, .vf-tile, .vf-proof, .vf-card, .vf-term").forEach((el) => { el.cl
 const set = (sel, text, cls) => { const el = $(sel); if (!el) return; el.textContent = text; if (cls !== undefined) el.className = cls; };
 let lastRead = 0, failing = false;
 
-function paintStatus(st) {
-  const p = st.params || {};
-  set("#lv-height", `block ${num(st.height)}`);
-  set("#lv-chain", `${(Number(st.avgBlockTime) || p.targetBlockTime || 30).toFixed(0)} s blocks on average · ${num(st.transfers)} private transfers so far`);
-  const kv = $("#pv-params");
-  if (kv) kv.innerHTML = [
-    ["Receivers", `${p.kem || "ML-KEM-768"} capsules`],
-    ["Senders", `ring of ${p.ringSize || 16} (MLSAG)`],
-    ["Amounts", "Pedersen commitments + range proofs"],
-    ["Proof of work", `${p.pow || "Argon2id"}, ${Math.round((p.argonMemoryKiB || 2048) / 1024)} MiB`],
-    ["Trusted setup", String(p.trustedSetup ?? "none")],
-    ["Block time", `target ${p.targetBlockTime || 30} s · now ${(Number(st.avgBlockTime) || 0).toFixed(1)} s`],
-  ].map(([k, v]) => `<span>${esc(k)}</span><code>${esc(v)}</code>`).join("");
+function paintPay(c) {
+  set("#lv-pay", c.on ? "Live" : "Resting", c.on ? "ok" : "warn");
+  set("#lv-pay-sub", c.on ? `Keys from $${c.minDepositUsd}, calls from $${c.minCallUsd}, no gas for you` : "Pay is resting on SELEN right now");
+  if (c.payTo && $("#pv-payto")) $("#pv-payto a").href = `${EXPLORER}/address/${c.payTo}?tab=token_transfers`;
+}
+function paintPrices(t) {
+  const kv = $("#pv-prices");
+  if (!kv) return;
+  const px = (n) => (n == null ? "—" : n < 0.01 ? "under $0.01" : "$" + n.toFixed(2));
+  kv.innerHTML = (t.models || []).map((m) => `<span>${esc(m.name)}</span><code>${m.price ? `${px(m.price.inPerM)} in · ${px(m.price.outPerM)} out` : "no price right now"}</code>`).join("");
 }
 
 function paintSwap(c) {
@@ -62,18 +59,18 @@ function paintThink(t) {
 }
 
 async function read() {
-  const [st, sw, th] = await Promise.allSettled([api("/api/status"), api("/api/trade/config"), api("/api/think/models")]);
-  if (st.status === "fulfilled") paintStatus(st.value);
+  const [pay, sw, th] = await Promise.allSettled([api("/api/pay"), api("/api/trade/config"), api("/api/think/models")]);
+  if (pay.status === "fulfilled") paintPay(pay.value);
   if (sw.status === "fulfilled") paintSwap(sw.value);
-  if (th.status === "fulfilled") paintThink(th.value);
-  const ok = st.status === "fulfilled";
+  if (th.status === "fulfilled") { paintThink(th.value); paintPrices(th.value); }
+  const ok = pay.status === "fulfilled" || th.status === "fulfilled";
   failing = !ok;
   if (ok) lastRead = Date.now();
   tick();
 }
 function tick() {
   const dot = $("#lv-dot");
-  if (failing && !lastRead) { set("#lv-age", "The node is not answering right now"); dot.className = "vf-dot off"; return; }
+  if (failing && !lastRead) { set("#lv-age", "SELEN is not answering right now"); dot.className = "vf-dot off"; return; }
   const s = Math.max(0, Math.round((Date.now() - lastRead) / 1000));
   set("#lv-age", `Live · read ${s < 2 ? "just now" : `${s} s ago`}`);
   dot.className = failing ? "vf-dot off" : "vf-dot on";

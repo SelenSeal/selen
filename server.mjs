@@ -1,27 +1,17 @@
-// SELEN — node + explorer + wallet + miner in one program.
+// SELEN — the sealed layer for Robinhood Chain: the site, the app and its four services in one program.
 //   npm start                → http://127.0.0.1:9310
 //   PUBLIC=1                 → hides local work pages (/_ref, /_fonts, /_concepts, /_pilihan …)
-//   MINER=0 | MINER_THREADS=2 | MINER_DUTY=0.5
-//   PEER=https://selen.network   → follow a public node and verify everything locally
+// Think (server/think.mjs), Pay (server/pay.mjs), Connect (server/gateway.mjs), Trade (server/trade.mjs).
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { readFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { extname, join, normalize, sep } from "node:path";
-import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
-import { Chain } from "./lib/chain.mjs";
-import { powHash } from "./server/pow.mjs";
-import { startMiner } from "./server/miner.mjs";
-import { NodeWallet, loadSeed } from "./server/wallet.mjs";
-import { createApi } from "./server/api.mjs";
 import { createThink } from "./server/think.mjs";
 import { createGateway } from "./server/gateway.mjs";
 import { createTrade } from "./server/trade.mjs";
-import { startSync } from "./server/sync.mjs";
-import { startBridge } from "./server/bridge.mjs";
+import { createPay } from "./server/pay.mjs";
 import { siteConfig } from "./server/config.mjs";
-import { PARAMS, useNetwork } from "./lib/params.mjs";
 
 const HERE = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = join(HERE, "public");
@@ -29,43 +19,13 @@ const REF = join(HERE, "_ref");
 const PORT = +(process.env.PORT || 9310);
 const HOST = process.env.HOST || "127.0.0.1";
 const PUBLIC = process.env.PUBLIC === "1";
-const PEER = process.env.PEER || "";
+const DATA = process.env.DATA_DIR || join(HERE, "data");
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
-// NETWORK=testnet (default, the public testnet) | beta (SELEN + USDG). Each network keeps its own data folder.
-useNetwork(process.env.NETWORK || "testnet");
-const genesisFile = process.env.GENESIS_FILE || join(HERE, "config", `genesis-${PARAMS.profile}.json`);
-const genesis = PARAMS.multiAsset ? (existsSync(genesisFile) ? JSON.parse(readFileSync(genesisFile, "utf8")).txs : []) : [];
-const chain = new Chain({ dataDir: process.env.DATA_DIR || join(HERE, PARAMS.profile === "testnet" ? "data" : `data-${PARAMS.profile}`), pow: powHash, log, genesis });
-let faucet = null, miner = null, peer = null;
-if (!PEER && process.env.FAUCET !== "0") {
-  const seed = loadSeed(process.env.FAUCET_SEED_FILE || join(homedir(), ".config", "selen", "faucet.seed"));
-  faucet = new NodeWallet(chain, seed, { log });
-}
-const minerOn = process.env.MINER ? process.env.MINER !== "0" : !PEER;
-if (minerOn) {
-  const address = process.env.MINER_ADDRESS || faucet?.address;
-  if (address) miner = startMiner(chain, { address, threads: +(process.env.MINER_THREADS || 1), duty: +(process.env.MINER_DUTY || 1), log });
-}
-if (PEER) peer = startSync(chain, PEER, { log });
-const api = createApi({ chain, miner, faucet, peer, trustProxy: process.env.TRUST_PROXY === "1", isPublic: PUBLIC, log });
-const think = createThink({ dataDir: process.env.DATA_DIR || join(HERE, PARAMS.profile === "testnet" ? "data" : `data-${PARAMS.profile}`), log });
-const gateway = createGateway({ dataDir: process.env.DATA_DIR || join(HERE, PARAMS.profile === "testnet" ? "data" : `data-${PARAMS.profile}`), log });
+const pay = createPay({ dataDir: DATA, log });
+const think = createThink({ dataDir: DATA, log, pay });
+const gateway = createGateway({ dataDir: DATA, log });
 const trade = createTrade({ log });
-// BRIDGE=1 (multi-asset networks): the Robinhood Chain bridge, see server/bridge.mjs
-let bridge = null;
-if (process.env.BRIDGE === "1") {
-  const env = process.env, cfg = join(homedir(), ".config", "selen");
-  bridge = await startBridge({
-    chain, log, dataDir: env.DATA_DIR || join(HERE, `data-${PARAMS.profile}`),
-    rpc: env.BRIDGE_RPC || "https://robinhood-rpc.publicnode.com", publicRpc: env.BRIDGE_PUBLIC_RPC,
-    contract: env.BRIDGE_CONTRACT, startBlock: +(env.BRIDGE_START_BLOCK || 0),
-    operatorKey: readFileSync(env.BRIDGE_OPERATOR_KEY_FILE || join(cfg, "bridge-operator.key"), "utf8").trim(),
-    seedFile: env.BRIDGE_SEED_FILE || join(cfg, "bridge.seed"),
-    tokens: (env.BRIDGE_TOKENS || "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168").split(",").map((s) => s.trim()).filter(Boolean),
-    rhConfirmations: +(env.BRIDGE_RH_CONFIRMATIONS || 3), pollMs: +(env.BRIDGE_POLL_MS || 4000),
-  });
-}
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -74,10 +34,11 @@ const TYPES = {
   ".mp4": "video/mp4", ".glb": "model/gltf-binary", ".ico": "image/x-icon", ".md": "text/plain; charset=utf-8", ".wasm": "application/wasm",
 };
 const ROUTES = {
-  "/": "/index.html", "/explorer": "/explorer.html", "/wallet": "/wallet.html", "/mine": "/mine.html",
-  "/docs": "/docs.html", "/verify": "/verify.html", "/transparency": "/transparency.html", "/whitepaper": "/whitepaper.html", "/faucet": "/wallet.html", "/bridge": "/bridge.html",
-  "/dashboard": "/dashboard.html",
+  "/": "/index.html", "/docs": "/docs.html", "/verify": "/verify.html", "/transparency": "/transparency.html",
+  "/whitepaper": "/whitepaper.html", "/dashboard": "/dashboard.html",
 };
+// pages of the old SELEN chain: links to them (posts, bookmarks) land on the home page
+const GONE = /^\/(explorer|wallet|mine|faucet|bridge)\/?$|^\/(block|tx)\/[0-9a-zA-Z]+$/;
 
 function csp(path, data) {
   if (!path.endsWith(".html")) return "frame-ancestors 'self'";
@@ -113,11 +74,14 @@ async function sendFile(req, res, file, path) {
 
 async function serve(req, res) {
   const url = new URL(req.url, "http://x");
-  if (bridge && (await bridge.handle(req, res, url))) return;
+  if (await pay.handle(req, res, url)) return;
   if (await think(req, res, url)) return;
   if (await gateway(req, res, url)) return;
   if (await trade(req, res, url)) return;
-  if (await api(req, res, url)) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/v1/")) {
+    res.writeHead(404, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+    return res.end(JSON.stringify({ error: "unknown endpoint" }));
+  }
   let path;
   try { path = decodeURIComponent(url.pathname); } catch { res.writeHead(400).end("Bad request"); return; }
   if (path === "/config.js") {
@@ -134,8 +98,8 @@ async function serve(req, res) {
     if (!file.startsWith(REF + sep)) { res.writeHead(403).end(); return; }
     return sendFile(req, res, file, rel);
   }
+  if (GONE.test(path)) { res.writeHead(301, { location: "/", "cache-control": "public, max-age=3600" }); return res.end(); }
   if (path.length > 1 && path.endsWith("/") && ROUTES[path.slice(0, -1)]) path = path.slice(0, -1);
-  if (/^\/(block|tx)\/[0-9a-f]{1,64}$|^\/block\/\d+$/.test(path)) path = "/explorer.html";
   path = ROUTES[path] || path;
   if (path.endsWith("/")) path += "index.html";
   const file = normalize(join(ROOT, path));
@@ -149,4 +113,4 @@ createServer((req, res) => {
     if (!res.headersSent) res.writeHead(500, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: "internal" }));
   });
-}).listen(PORT, HOST, () => log(`SELEN node → http://${HOST}:${PORT}${PUBLIC ? " (public)" : ""} · height ${chain.tip().height}`));
+}).listen(PORT, HOST, () => log(`SELEN → http://${HOST}:${PORT}${PUBLIC ? " (public)" : ""} · Pay ${pay.ON ? `on, paid to ${pay.payTo}` : "off"}`));

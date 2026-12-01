@@ -46,3 +46,10 @@ tools/app-audit.mjs
 server/feekeeper.mjs
 
 tools/launch-rehearsal.mjs
+
+# Mainnet Beta rehearsal: signs with the real keys toward a local fork only
+tools/beta-rehearsal.mjs
+# launch-day material: page patch and runbook (private until used)
+_launch/
+# old material kept locally only
+_archive/

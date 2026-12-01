@@ -6,8 +6,9 @@
 //   - every request asks OpenRouter to use zero-data-retention endpoints only and providers that do not collect data
 //     (provider.zdr + data_collection: deny); a model without such an endpoint fails instead of falling back;
 //   - chat history lives in the user's browser (the app keeps it in localStorage), never on this server.
-// Limits: THINK_PER_IP chat messages per IP per day (default 60), THINK_PER_KEY API calls per key per day (default 300),
-// THINK_DAILY_USD total spend per UTC day across chat and API (default 3). Off when OPENROUTER_API_KEY is missing.
+// Free: THINK_PER_IP chat messages per IP per day (default 60), THINK_PER_KEY API calls per key per day (default 300),
+// while the free pool lasts (THINK_DAILY_USD per UTC day, default 3). Past that, a key with a SELEN Pay balance pays for
+// its calls, and a call without a key can pay for itself (x402, see server/pay.mjs). Off when OPENROUTER_API_KEY is missing.
 import { readFile, writeFile } from "node:fs/promises";
 import { createHash, randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -25,7 +26,7 @@ const BY_ID = new Map(THINK_MODELS.map((m) => [m.id, m]));
 const SYSTEM = "You are SELEN Think, a private assistant inside the SELEN app. Answer clearly and helpfully in the user's language. Use Markdown for code and lists. You do not have internet access or memory between chats.";
 const OR = "https://openrouter.ai/api/v1/chat/completions";
 
-export function createThink({ dataDir, log = console.log }) {
+export function createThink({ dataDir, log = console.log, pay = null }) {
   const KEY = process.env.OPENROUTER_API_KEY || "";
   const CAP = Number(process.env.THINK_DAILY_USD || 3);
   const PER_IP = Number(process.env.THINK_PER_IP || 60);
@@ -97,21 +98,31 @@ export function createThink({ dataDir, log = console.log }) {
       }
     }
     res.end();
-    charge(cost);
+    return cost;
   }
-  async function run(res, { model, messages, stream, max_tokens, temperature, top_p }) {
+  // free calls draw on the daily free pool; paid calls are paid by their key or their payment, not by the pool
+  async function run(res, { model, messages, stream, max_tokens, temperature, top_p }, { free = true, onCost } = {}) {
     const up = await upstream({ model, messages, stream, max_tokens, temperature, top_p });
     if (!up.ok) {
       const j = await up.json().catch(() => ({}));
       const msg = String(j.error?.message || `model host answered ${up.status}`);
+      await onCost?.(0); // a failed call costs nothing: a key's hold is released, a paid call is refunded
       return fail(res, up.status === 404 ? 503 : up.status >= 500 ? 502 : up.status, /data policy|zero data retention/i.test(msg) ? "This model has no zero-data-retention host right now. Pick another model." : msg.slice(0, 300), "upstream_error");
     }
-    if (stream) return pipe(up, res);
-    const j = await up.json();
-    charge(j.usage?.cost);
-    const { usage: u = {} } = j;
-    return send(res, 200, { ...j, usage: { prompt_tokens: u.prompt_tokens, completion_tokens: u.completion_tokens, total_tokens: u.total_tokens } });
+    let cost;
+    if (stream) cost = await pipe(up, res);
+    else {
+      const j = await up.json();
+      cost = j.usage?.cost;
+      const { usage: u = {} } = j;
+      if (onCost) res.setHeader("x-selen-charge-usd", pay ? (Number(pay.costOf(cost)) / 1e6).toFixed(6) : "0");
+      send(res, 200, { ...j, usage: { prompt_tokens: u.prompt_tokens, completion_tokens: u.completion_tokens, total_tokens: u.total_tokens } });
+    }
+    if (free) charge(cost); else { roll(); usage.calls++; save(); }
+    await onCost?.(cost);
+    return cost;
   }
+  const chars = (msgs) => msgs.reduce((s, m) => s + m.content.length, 0);
 
   return async function handle(req, res, url) {
     const p = url.pathname;
@@ -125,19 +136,28 @@ export function createThink({ dataDir, log = console.log }) {
       // ----- app endpoints -----
       if (p === "/api/think/models" && req.method === "GET") {
         const me = who(req);
-        send(res, 200, { on: !!KEY && capLeft() > 0, models: THINK_MODELS, left: Math.max(0, PER_IP - (usage.ip[me] || 0)), perDay: PER_IP, resetsAt: `${usage.day}T24:00:00Z`, privacy: "zero-data-retention hosts only; nothing stored here" });
+        const prices = pay ? await pay.priceTable(THINK_MODELS.map((m) => m.id)) : {};
+        send(res, 200, { on: !!KEY, free: capLeft() > 0, models: THINK_MODELS.map((m) => ({ ...m, price: prices[m.id] || null })), left: capLeft() > 0 ? Math.max(0, PER_IP - (usage.ip[me] || 0)) : 0, perDay: PER_IP, resetsAt: `${usage.day}T24:00:00Z`, privacy: "zero-data-retention hosts only; nothing stored here" });
         return true;
       }
       if (p === "/api/think/chat" && req.method === "POST") {
         if (!KEY) return fail(res, 503, "SELEN Think is not switched on on this node."), true;
-        if (capLeft() <= 0) return fail(res, 429, "SELEN Think has used today's free allowance. It resets at 00:00 UTC.", "rate_limit_error"), true;
         const me = who(req);
-        if ((usage.ip[me] || 0) >= PER_IP) return fail(res, 429, `You have used today's ${PER_IP} free messages. They reset at 00:00 UTC.`, "rate_limit_error"), true;
         const b = await body(req);
         const model = BY_ID.has(b.model) ? b.model : THINK_MODELS[0].id;
         const messages = cleanMessages(b.messages, { system: SYSTEM, maxChars: 48_000 });
-        usage.ip[me] = (usage.ip[me] || 0) + 1; save();
-        await run(res, { model, messages, stream: true, max_tokens: 1500, temperature: 0.5 });
+        const freeOk = capLeft() > 0 && (usage.ip[me] || 0) < PER_IP;
+        if (freeOk) {
+          usage.ip[me] = (usage.ip[me] || 0) + 1; save();
+          await run(res, { model, messages, stream: true, max_tokens: 1500, temperature: 0.5 });
+          return true;
+        }
+        // past the free messages: a SELEN Pay key (sent by the app) pays for the message
+        const key = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
+        const release = key && pay ? pay.hold(pay.sha(key), await pay.ceiling(model, chars(messages), 1500)) : null;
+        if (!release) return fail(res, 429, capLeft() > 0 ? `You have used today's ${PER_IP} free messages. They reset at 00:00 UTC; or add a SELEN Pay balance to keep going.` : "Today's free pool is used up. It resets at 00:00 UTC; or add a SELEN Pay balance to keep going.", "rate_limit_error"), true;
+        try { await run(res, { model, messages, stream: true, max_tokens: 1500, temperature: 0.5 }, { free: false, onCost: (c) => release(pay.costOf(c)) }); }
+        finally { release(0n); }
         return true;
       }
       if (p === "/api/think/keys" && req.method === "POST") {
@@ -152,22 +172,45 @@ export function createThink({ dataDir, log = console.log }) {
       }
       // ----- OpenAI-compatible API -----
       if (p === "/v1/models" && req.method === "GET") {
-        send(res, 200, { object: "list", data: THINK_MODELS.map((m) => ({ id: m.id, object: "model", owned_by: m.by, context_length: m.ctx })) });
+        const prices = pay ? await pay.priceTable(THINK_MODELS.map((m) => m.id)) : {};
+        send(res, 200, { object: "list", data: THINK_MODELS.map((m) => ({ id: m.id, object: "model", owned_by: m.by, context_length: m.ctx, ...(prices[m.id] ? { pricing: { usd_per_million_input: prices[m.id].inPerM, usd_per_million_output: prices[m.id].outPerM } } : {}) })) });
         return true;
       }
       if (p === "/v1/chat/completions" && req.method === "POST") {
         const auth = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "").trim();
         const kh = auth ? sha(auth) : "";
-        if (!kh || !keys[kh]) return fail(res, 401, "Missing or unknown API key. Make one in the SELEN app under Think → API.", "authentication_error"), true;
         if (!KEY) return fail(res, 503, "SELEN Think is not switched on on this node.", "api_error"), true;
-        if (capLeft() <= 0) return fail(res, 429, "SELEN Think has used today's free allowance. It resets at 00:00 UTC.", "rate_limit_error"), true;
-        if ((usage.key[kh.slice(0, 24)] || 0) >= PER_KEY) return fail(res, 429, `This key has used today's ${PER_KEY} calls. They reset at 00:00 UTC.`, "rate_limit_error"), true;
+        const funded = auth && pay ? pay.account(auth) : null;
+        if (auth && !keys[kh] && !funded) return fail(res, 401, "Unknown or closed API key. Make one in the SELEN app, or call without a key and pay per call (x402).", "authentication_error"), true;
         const b = await body(req);
         if (!BY_ID.has(b.model)) return fail(res, 400, `Unknown model. Use one of: ${THINK_MODELS.map((m) => m.id).join(", ")}`), true;
         const messages = cleanMessages(b.messages, { maxChars: 120_000 });
-        usage.key[kh.slice(0, 24)] = (usage.key[kh.slice(0, 24)] || 0) + 1; save();
-        const max_tokens = Math.max(1, Math.min(4096, Number(b.max_tokens || b.max_completion_tokens) || 1500));
-        await run(res, { model: b.model, messages, stream: !!b.stream, max_tokens, temperature: b.temperature, top_p: b.top_p });
+        const params = { model: b.model, messages, stream: !!b.stream, temperature: b.temperature, top_p: b.top_p };
+        // 1) a key: its free calls first, while the free pool lasts
+        if (auth && capLeft() > 0 && (usage.key[kh.slice(0, 24)] || 0) < PER_KEY) {
+          usage.key[kh.slice(0, 24)] = (usage.key[kh.slice(0, 24)] || 0) + 1; save();
+          await run(res, { ...params, max_tokens: Math.max(1, Math.min(4096, Number(b.max_tokens || b.max_completion_tokens) || 1500)) });
+          return true;
+        }
+        // 2) a key with a SELEN Pay balance: the real cost comes off it
+        if (auth) {
+          const max_tokens = Math.max(1, Math.min(8192, Number(b.max_tokens || b.max_completion_tokens) || 1500));
+          const release = funded ? pay.hold(kh, await pay.ceiling(b.model, chars(messages), max_tokens)) : null;
+          if (!release) return fail(res, funded ? 402 : 429, funded ? "This key's balance is too low for this call. Top it up with POST /v1/keys/topup." : `This key has used today's ${PER_KEY} free calls${capLeft() > 0 ? "" : " (or the day's free pool is used up)"}. They reset at 00:00 UTC; or fund a key with SELEN Pay.`, funded ? "insufficient_balance" : "rate_limit_error"), true;
+          try { await run(res, { ...params, max_tokens }, { free: false, onCost: (c) => release(pay.costOf(c)) }); }
+          finally { release(0n); }
+          return true;
+        }
+        // 3) no key: the call pays for itself (x402). max_tokens is required so the ceiling is known
+        if (!pay?.ON) return fail(res, 401, "Missing API key. Make one in the SELEN app.", "authentication_error"), true;
+        const mt = Number(b.max_tokens || b.max_completion_tokens);
+        if (!Number.isInteger(mt) || mt < 1 || mt > 8192) return fail(res, 400, "max_tokens (1 to 8192) is required to pay per call.", "max_tokens_required"), true;
+        const paid = await pay.perCall(req, res, url, { model: b.model, inputChars: chars(messages), maxTokens: mt });
+        if (!paid) return true; // 402 sent with the price
+        let settledUnused = false;
+        const back = (c) => { if (settledUnused) return; settledUnused = true; return pay.settleUnused(paid.settled, paid.ceiling, c === undefined ? 0n : pay.costOf(c)); };
+        try { await run(res, { ...params, max_tokens: mt }, { free: false, onCost: back }); }
+        catch (e) { await back(0); throw e; }
         return true;
       }
       return fail(res, 404, "Not found"), true;

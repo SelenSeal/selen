@@ -23,15 +23,15 @@
       <div class="dd"><button class="dd-btn" aria-expanded="false">Products<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
         <div class="dd-menu">
           <a href="/dashboard#/think"><b>Private AI</b><span>Chat with open models, nothing kept</span></a>
-          <a href="/#pay"><b>Private Payments</b><span>Sealed transfers, live on the testnet</span></a>
+          <a href="/#pay"><b>Private Payments</b><span>USDG keys and pay per call, no account</span></a>
           <a href="/dashboard#/connect"><b>Private Gateway</b><span>Reach any API without your name</span></a>
           <a href="/dashboard#/trade"><b>Private Swap</b><span>Sealed orders on Robinhood Chain</span></a>
         </div></div>
       <div class="dd"><button class="dd-btn" aria-expanded="false">App<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
         <div class="dd-menu">
-          <a href="/dashboard"><b>SELEN App</b><span>Balance, sealed transfers and your profile</span></a>
-          <a href="/explorer"><b>Explorer</b><span>Every block, and a check for every transfer</span></a>
-          <a href="/docs#api"><b>Node API</b><span>Blocks, transfers and proofs in plain JSON</span></a>
+          <a href="/dashboard"><b>SELEN App</b><span>Private AI, Pay keys, routes and swaps</span></a>
+          <a href="/dashboard#/think"><b>SELEN Chat</b><span>Ask privately, free every day</span></a>
+          <a href="/docs#api"><b>API</b><span>OpenAI-compatible, with x402 payments</span></a>
         </div></div>
       <a href="/docs">Docs</a>
       <a href="/verify" aria-current="page">Verify</a>
@@ -55,9 +55,9 @@
   <div class="vf-head-media" aria-hidden="true"><img src="/img/calm/hero2.jpg" alt=""></div>
   <div class="vf-head-shade" aria-hidden="true"></div>
   <div class="wrap vf-head-in">
-    <span class="vf-kicker"><i class="vf-dot" id="lv-dot"></i><span id="lv-age">Reading the chain…</span></span>
+    <span class="vf-kicker"><i class="vf-dot" id="lv-dot"></i><span id="lv-age">Reading live…</span></span>
     <h1>Don't trust it.<br>Check it.</h1>
-    <p class="vf-lede">Every claim SELEN makes, next to the place you can check it yourself. The numbers on this page are read live from the SELEN node and from the contracts on Robinhood Chain while you have it open.</p>
+    <p class="vf-lede">Every claim SELEN makes, next to the place you can check it yourself. The numbers on this page are read live from SELEN and from the contracts on Robinhood Chain while you have it open.</p>
     <div class="vf-jump"><a href="#live">Live now</a><a href="#claims">The claims</a><a href="#review">The review</a><a href="#run">Run it yourself</a></div>
   </div>
 </section>
@@ -65,13 +65,13 @@
 <!-- live -->
 <section class="sec vf-sec" id="live">
   <div class="wrap">
-    <div class="sec-head"><h2>Live, right now.</h2><p>Read from the node and from Robinhood Chain as this page loads, then again every 20 seconds.</p></div>
+    <div class="sec-head"><h2>Live, right now.</h2><p>Read from SELEN and from Robinhood Chain as this page loads, then again every 20 seconds.</p></div>
     <div class="vf-live">
-      <a class="vf-tile" href="/explorer">
-        <span class="vf-tile-t">SELEN testnet</span>
-        <b id="lv-height">…</b>
-        <span id="lv-chain">Waiting for the node</span>
-        <em>Open the explorer</em>
+      <a class="vf-tile" href="/dashboard#/pay">
+        <span class="vf-tile-t">Pay · USDG on Robinhood Chain</span>
+        <b id="lv-pay">…</b>
+        <span id="lv-pay-sub">Asking Pay</span>
+        <em>Open Pay</em>
       </a>
       <a class="vf-tile" href="https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=read_contract" target="_blank" rel="noopener">
         <span class="vf-tile-t">Private Swap contract</span>
@@ -98,24 +98,24 @@
 <!-- claims -->
 <section class="sec vf-sec vf-claims" id="claims">
   <div class="wrap">
-    <div class="sec-head"><h2>The claims, and how to check them.</h2><p>Ten things we say about SELEN. Each one comes with a way to see it for yourself, without asking us.</p></div>
+    <div class="sec-head"><h2>The claims, and how to check them.</h2><p>Eleven things we say about SELEN. Each one comes with a way to see it for yourself, without asking us.</p></div>
     <ol class="vf-list">
       <li class="vf-proof">
         <span class="vf-n">01</span>
         <div class="vf-body">
-          <h3>Receivers are sealed, amounts are hidden, and senders sign inside a ring of 16.</h3>
-          <p>Open any transfer on the explorer and press Verify. Your browser re-runs the ring signature, the range proofs and the balance check by itself; it takes nothing from our server on trust.</p>
-          <div class="vf-go"><a class="link" href="/tx/bb1d1953d43b98fcc4151625dea96d0579b8e8c0faf442292db72a5b55101b59">Verify a transfer</a><a class="link" href="/explorer">Pick any transfer</a></div>
+          <h3>A payment takes exactly what you signed, once, and settles on chain.</h3>
+          <p>Every Pay deposit and every paid call is one USDG transfer authorization (EIP-3009) that your wallet signs for an exact amount, to SELEN's pay wallet. SELEN's relayer submits it and pays the gas; the USDG contract refuses the same authorization twice. Each one is a transfer you can find on Blockscout.</p>
+          <div class="vf-go" id="pv-payto"><a class="link" href="https://robinhoodchain.blockscout.com/address/0x331D3a769023435bFb388e8E29aCE65d5e93B544?tab=token_transfers" target="_blank" rel="noopener">The pay wallet on Blockscout</a><a class="link" href="https://github.com/SelenSeal/selen/blob/main/server/pay.mjs" target="_blank" rel="noopener">Read server/pay.mjs</a></div>
         </div>
-        <span class="vf-chip">in your browser</span>
+        <span class="vf-chip">on chain</span>
       </li>
       <li class="vf-proof">
         <span class="vf-n">02</span>
         <div class="vf-body">
-          <h3>The network runs the parameters we publish.</h3>
-          <p>These values come straight from the node right now. They are the same ones every node checks every block against.</p>
-          <div class="vf-kv" id="pv-params"><span>Receivers</span><code>…</code><span>Senders</span><code>…</code><span>Proof of work</span><code>…</code><span>Trusted setup</span><code>…</code><span>Block time</span><code>…</code></div>
-          <div class="vf-go"><a class="link" href="/api/status" target="_blank" rel="noopener">See the raw JSON</a></div>
+          <h3>A call costs the model host's price plus 25%, and you see the charge.</h3>
+          <p>These are SELEN's prices right now, per million tokens, read from the same table that charges every call. Each paid answer carries its charge in the <code>x-selen-charge-usd</code> header, and <code>GET /v1/keys/me</code> shows a key's balance and spend.</p>
+          <div class="vf-kv" id="pv-prices"><span>Models</span><code>…</code></div>
+          <div class="vf-go"><a class="link" href="/v1/models" target="_blank" rel="noopener">See the raw JSON</a></div>
         </div>
         <span class="vf-chip live">live</span>
       </li>
@@ -123,7 +123,7 @@
         <span class="vf-n">03</span>
         <div class="vf-body">
           <h3>The code is open.</h3>
-          <p>The chain, the wallet, the explorer, Think, Connect, Trade and every contract are in one public repository under the BSD-3 license. Clone it and run the tests in the last section.</p>
+          <p>Think, Pay, Connect, Trade, this site and every contract are in one public repository under the BSD-3 license. Clone it and run the tests in the last section.</p>
           <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">github.com/SelenSeal/selen</a></div>
         </div>
         <span class="vf-chip">open code</span>
@@ -158,11 +158,11 @@
       <li class="vf-proof">
         <span class="vf-n">07</span>
         <div class="vf-body">
-          <h3>The bridge is paused until Mainnet Beta.</h3>
-          <p>The bridge contract at <button class="vf-addr" data-copy="0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515" title="Copy the address">0x7Fb1…0515</button> is an exact match on Sourcify, and its <code>paused()</code> switch is on. It opens with Mainnet Beta.</p>
-          <div class="vf-go"><a class="link" href="https://robinhoodchain.blockscout.com/address/0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515?tab=read_contract" target="_blank" rel="noopener">Read paused() yourself</a><a class="link" href="https://repo.sourcify.dev/4663/0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515" target="_blank" rel="noopener">Sourcify</a></div>
+          <h3>Closing a key sends the rest back.</h3>
+          <p>A Pay key belongs to the wallet that funded it. Close it and whatever balance is left goes back to that wallet in USDG, in a transfer you can see on chain; the key stops working at once. A call still running on the key holds its worst case until it ends.</p>
+          <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen/blob/main/server/pay.mjs" target="_blank" rel="noopener">See DELETE /v1/keys/me</a><a class="link" href="/dashboard#/pay">Open Pay</a></div>
         </div>
-        <span class="vf-chip">verified source</span>
+        <span class="vf-chip">on chain</span>
       </li>
       <li class="vf-proof">
         <span class="vf-n">08</span>
@@ -241,10 +241,10 @@
         <ul class="vf-ul">
           <li>No outside audit yet. That is why Private Swap orders are capped at 0.05 ETH until one is done.</li>
           <li>No outside audit of the Fee Router yet. It holds no team money: its pools can only reach holders or the burn.</li>
-          <li>The SELEN chain code is new and has not had an outside audit. One comes before mainnet.</li>
-          <li>Senders: the ring of 16 still rests on elliptic curves, so a future quantum computer could point out the real sender. Receivers and amounts stay sealed. Perigee, the planned upgrade, moves spend proofs to hash-based proofs.</li>
+          <li>Think does not run in sealed hardware. While SELEN forwards a request, its server holds it in memory; nothing is written down, but for that you have our open code and our word, not a hardware proof.</li>
+          <li>Payments are public on Robinhood Chain: which wallet paid SELEN, how much and when.</li>
+          <li>Pay has no outside audit yet. A paid call costs at least $0.01, because each one settles on chain; unused amounts under a cent are not sent back.</li>
           <li>Private Swap trusts the relayer on timing. It can never change your token, your minimum or your payout address, and it can never keep the ETH.</li>
-          <li>Testnet coins have no value.</li>
         </ul>
       </article>
     </div>
@@ -260,7 +260,7 @@
 <pre id="run-cmds"><code><i># get the code</i>
 git clone https://github.com/SelenSeal/selen && cd selen
 
-<i># the chain: 11 tests</i>
+<i># Pay, with real USDG on a fork of Robinhood Chain: 15 checks (needs anvil and Foundry)</i>
 npm ci && npm test
 
 <i># the Private Swap contract: 27 tests</i>
@@ -293,10 +293,10 @@ forge test --match-contract SelenFeeRouterForkTest --fork-url robinhood</code></
   <div class="wrap footer-in">
     <div class="f-brand"><a class="brand" href="/"><img src="/img/mark.webp" width="30" height="30" alt=""><span>Selen</span></a><p>The sealed layer for Robinhood Chain.</p></div>
     <div class="f-col"><h4>Products</h4><a href="/dashboard#/think">Private AI</a><a href="/#pay">Private Payments</a><a href="/dashboard#/connect">Private Gateway</a><a href="/dashboard#/trade">Private Swap</a><a href="/dashboard">SELEN App</a></div>
-    <div class="f-col"><h4>Developers</h4><a href="/docs">Docs</a><a href="/docs#api">Node API</a><a href="/verify">Verify</a><a href="/transparency">Transparency</a><a href="/explorer">Status</a><a href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="f-col"><h4>Developers</h4><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/verify">Verify</a><a href="/transparency">Transparency</a><a href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">GitHub</a></div>
     <div class="f-col"><h4>Project</h4><a href="/whitepaper">Whitepaper</a><a href="/#roadmap">Roadmap</a><a href="/#token">$SELEN</a><a href="https://x.com/Selenseal" target="_blank" rel="noopener">X</a><a href="https://t.me/SelenSeal" target="_blank" rel="noopener">Telegram</a></div>
   </div>
-  <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>Testnet coins have no value.</span></div>
+  <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>No outside audit yet.</span></div>
 </footer>
 
 <script type="module" src="/js/verify.js?v=1"></script>

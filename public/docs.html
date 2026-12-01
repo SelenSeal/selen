@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SELEN Docs</title>
-<meta name="description" content="How SELEN works: addresses, one-time outputs, ML-KEM-768 capsules, ring signatures, range proofs, Argon2id consensus, running a node and the node API.">
+<meta name="description" content="How SELEN works: private AI on zero-retention hosts, Pay with USDG keys and x402 pay-per-call, the private gateway, sealed swaps, every endpoint and who sees what.">
 <link rel="icon" href="/favicon-32.png?v=6" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.png?v=6" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/app.css?v=2">
 <script src="/config.js"></script>
@@ -15,177 +15,144 @@
   <aside id="toc">
     <a href="#intro"><span>01</span>Introduction</a>
     <a href="#start"><span>02</span>Quick start</a>
-    <a href="#addresses"><span>03</span>Addresses</a>
-    <a href="#outputs"><span>04</span>Outputs</a>
-    <a href="#transfers"><span>05</span>Transfers</a>
-    <a href="#consensus"><span>06</span>Consensus</a>
-    <a href="#params"><span>07</span>Parameters</a>
-    <a href="#node"><span>08</span>Running a node</a>
-    <a href="#mining"><span>09</span>Mining</a>
-    <a href="#api"><span>10</span>Node API</a>
-    <a href="#security"><span>11</span>Security model</a>
-    <a href="#token"><span>12</span>$SELEN</a>
-    <a href="#fees"><span>13</span>Fees and holder rewards</a>
-    <a href="#status"><span>14</span>Current status</a>
+    <a href="#think"><span>03</span>Think</a>
+    <a href="#pay"><span>04</span>Pay</a>
+    <a href="#connect"><span>05</span>Connect</a>
+    <a href="#trade"><span>06</span>Trade</a>
+    <a href="#api"><span>07</span>API reference</a>
+    <a href="#security"><span>08</span>Who sees what</a>
+    <a href="#token"><span>09</span>$SELEN</a>
+    <a href="#fees"><span>10</span>Fees and holder rewards</a>
+    <a href="#status"><span>11</span>Current status</a>
   </aside>
   <article class="doc">
     <section id="intro">
       <h2><small>01 · Introduction</small>What SELEN is</h2>
-      <p>SELEN is a proof-of-work Layer 1 where privacy is not a setting. Every transfer hides three things: which output was spent, who received the new outputs, and how much moved. The chain still lets anyone check that no coins were created from nothing and that nothing was spent twice.</p>
-      <p>What sets it apart is the receiver. Most private chains find a payment's receiver with elliptic-curve Diffie–Hellman. That works today, but a large quantum computer running Shor's algorithm would let anyone who knows an address go back through an archived chain and pick out every payment to it. SELEN quantum addresses use <b>ML-KEM-768</b>, the lattice key-encapsulation scheme standardised by NIST as FIPS 203, so recorded payments stay closed after that day.</p>
-      <p>The node, block explorer, browser wallet, faucet and miner are one open-source Node.js program. The public testnet runs on exactly the code described here.</p>
+      <p>SELEN is the sealed layer for Robinhood Chain: four services that let people and their agents think, pay, connect and trade without being watched.</p>
+      <ul>
+        <li><b>Think</b>: private AI chat and an OpenAI-compatible API on open models, served only by hosts that keep no data.</li>
+        <li><b>Pay</b>: pay for calls in USDG on Robinhood Chain without an account and without gas, with a prepaid key or per call (x402).</li>
+        <li><b>Connect</b>: put any HTTPS API behind SELEN, so the service on the other end never sees who is calling.</li>
+        <li><b>Trade</b>: swap ETH for tokens with the order sealed until it fills, so nobody can front-run it.</li>
+      </ul>
+      <p>Everything here runs on the open-source code in <a href="https://github.com/SelenSeal/selen">the repository</a>, and every claim is listed with a way to check it on <a href="/verify">/verify</a>.</p>
     </section>
 
     <section id="start">
-      <h2><small>02 · Quick start</small>From nothing to a private payment</h2>
+      <h2><small>02 · Quick start</small>Two ways in</h2>
+      <h3>In the app</h3>
       <ol>
-        <li>Open the <a class="ac" href="/wallet">wallet</a> and create a wallet. Write down the 24 words and pick a password for this browser.</li>
-        <li>Open the <b>Faucet</b> tab and request tSELEN. The coins arrive after the next block.</li>
-        <li>Wait about five minutes. New outputs can sit in a ring once they have 10 confirmations.</li>
-        <li>Send some to a friend's <code>selenq1…</code> address. Open the transfer in the <a class="ac" href="/explorer">explorer</a> and press <b>Verify in your browser</b>.</li>
-        <li>Want more? Point the <a class="ac" href="/mine">miner</a> at your address.</li>
+        <li>Open the <a class="ac" href="/dashboard">SELEN App</a>. It opens without an account.</li>
+        <li>Ask anything in <b>Think</b>. You get free messages every day.</li>
+        <li>For more, open <b>Pay</b>, connect your wallet and create a prepaid key with USDG. Think uses it after the free messages.</li>
       </ol>
-      <div class="callout">tSELEN is a test coin. It has no value and will not carry over to mainnet.</div>
+      <h3>In your code</h3>
+      <pre>from openai import OpenAI
+client = OpenAI(base_url="https://selen.network/v1", api_key=SELEN_KEY)
+r = client.chat.completions.create(model="deepseek/deepseek-v4.1-flash",
+    messages=[{"role": "user", "content": "Hello"}])</pre>
+      <p>Make a free key in the app under Think → API, or a funded key under Pay. Agents can also call without a key and pay per call (see <a href="#pay">Pay</a>).</p>
     </section>
 
-    <section id="addresses">
-      <h2><small>03 · Addresses</small>Two kinds of address</h2>
-      <p>A wallet is a 32-byte seed. Everything else is derived from it with domain-separated hashes:</p>
-      <pre>a   = H("selen/spend", seed)        spend key,  A = a·G
-b   = H("selen/view",  seed)        view key,   B = b·G
-kem = ML-KEM-768.KeyGen(SHA-512("selen/kem" ‖ seed))</pre>
+    <section id="think">
+      <h2><small>03 · Think</small>Private AI</h2>
+      <p>Think speaks the OpenAI chat completions API, streaming included, at <code>https://selen.network/v1</code>. <code>GET /v1/models</code> lists the models with SELEN's price per million tokens.</p>
+      <ul>
+        <li>Every request asks the model host for zero data retention and denies data collection. A model without such a host fails instead of falling back to one that keeps data.</li>
+        <li>SELEN stores no prompts and no answers. It keeps counts: calls per key per day, a daily salted hash of the caller's address for the free limit, and each paid call's cost.</li>
+        <li>In the app, chats are saved in your browser only.</li>
+      </ul>
       <table>
-        <tr><th>Prefix</th><th>Contains</th><th>Finds payments with</th></tr>
-        <tr><td>selenq1…</td><td>A, B and the 1,184-byte ML-KEM public key</td><td>ML-KEM-768 decapsulation. Sealed against Q-day.</td></tr>
-        <tr><td>selen1…</td><td>A and B</td><td>Elliptic-curve Diffie–Hellman (r·B). Private today, not sealed against Q-day.</td></tr>
+        <tr><th>Free</th><th>How much</th></tr>
+        <tr><td>Chat in the app, no key</td><td>60 messages a day per visitor</td></tr>
+        <tr><td>API with a key</td><td>300 calls a day per key</td></tr>
+        <tr><td>Both</td><td>while the day's free pool lasts; it resets at 00:00 UTC</td></tr>
       </table>
-      <p>Addresses use bech32m encoding. A quantum address is long, around 2,000 characters, because it carries a full lattice public key. Wallets copy it for you. Addresses never appear on chain.</p>
+      <p>Past the free calls, a key with a Pay balance pays for each call, and a call without a key can pay for itself.</p>
     </section>
 
-    <section id="outputs">
-      <h2><small>04 · Outputs</small>How a payment is addressed</h2>
-      <p>For every output the sender derives a fresh shared secret with the receiver:</p>
-      <pre>quantum:  (capsule, ss) = ML-KEM-768.Encaps(kem_pk)     capsule = 1,088 bytes
-classic:  r random, R = r·G, ss = r·B
-
-s   = H("selen/key", ss)
-P   = s·G + A                      one-time key, unlinkable to the address
-y   = H("selen/mask", ss)          commitment blinding
-C   = y·G + v·H                    Pedersen commitment to the amount v
-ek  = v ⊕ SHA-256("selen/amount" ‖ ss)[0..8]
-tag = SHA-256("selen/tag" ‖ ss)[0]  one-byte view tag for fast scanning</pre>
-      <p>The receiver's wallet tries every new output. For quantum outputs it decapsulates the capsule with its ML-KEM secret key; for classic ones it computes b·R. If the view tag matches and s·G + A equals P, the output is theirs, and the amount and blinding factor open the commitment. The one-time secret key is x = s + a.</p>
-      <p>The group is <b>ristretto255</b>, a prime-order group, so there are no cofactor edge cases in ring signatures or key images. H is a second generator obtained by hashing to the curve, so nobody knows its discrete log with respect to G.</p>
+    <section id="pay">
+      <h2><small>04 · Pay</small>Pay without an account</h2>
+      <p>SELEN Pay takes USDG on Robinhood Chain (chain id 4663, <code>0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168</code>). Your wallet signs one EIP-3009 <code>transferWithAuthorization</code> for an exact amount to SELEN's pay wallet; SELEN's relayer submits it and pays the gas. The USDG contract refuses the same authorization twice. This is the <a href="https://www.x402.org/">x402</a> pattern: a request without payment gets HTTP 402 and the terms; the same request with a signed payment is served.</p>
+      <h3>Prepaid keys</h3>
+      <ol>
+        <li><code>POST /v1/keys</code> with <code>{"amount_usd": 5}</code>. The answer is 402 with a <code>PAYMENT-REQUIRED</code> header: base64 JSON with <code>accepts[0]</code> = scheme <code>exact</code>, network <code>eip155:4663</code>, <code>amount</code> in USDG units (6 decimals), <code>asset</code>, <code>payTo</code> and the token's EIP-712 name and version.</li>
+        <li>Sign <code>TransferWithAuthorization(from, to = payTo, value = amount, validAfter, validBefore, nonce)</code> with the domain <code>{ name: "Global Dollar", version: "1", chainId: 4663, verifyingContract: USDG }</code>.</li>
+        <li>Send the same request again with <code>PAYMENT-SIGNATURE</code>: base64 JSON <code>{ x402Version: 2, accepted, payload: { signature, authorization } }</code>. After the transfer settles you get the key once, its balance, and the transaction in <code>PAYMENT-RESPONSE</code>.</li>
+      </ol>
+      <p>The paying wallet owns the key. Each call takes its real cost from the balance after the key's free calls; a call first holds its worst case. <code>POST /v1/keys/topup</code> adds to a key the same way, <code>GET /v1/keys/me</code> shows the balance, spend and owner, and <code>DELETE /v1/keys/me</code> closes the key and sends what is left back to the owner.</p>
+      <h3>Pay per call</h3>
+      <p>Call <code>POST /v1/chat/completions</code> without a key and with <code>max_tokens</code>. The 402 carries the most the call can cost: every input character counted as a token, plus <code>max_tokens</code> out, at SELEN's price, and never under $0.01 because each call settles on chain. Sign and resend; the call is served after the payment settles. Unused money of a cent or more comes back to the payer; a call the model host fails is refunded in full.</p>
+      <h3>Prices</h3>
+      <p>A call costs what the model host charges for the tokens it used, plus 25%. Paid answers carry the charge in <code>x-selen-charge-usd</code>. Deposits go from $1 to $500 each during the beta.</p>
+      <div class="callout">Payments are public on Robinhood Chain: which wallet paid SELEN, how much and when. SELEN links a key to its paying wallet and keeps each paid call's cost, never its content.</div>
     </section>
 
-    <section id="transfers">
-      <h2><small>05 · Transfers</small>Rings, key images, balance</h2>
-      <h3>Rings of 16</h3>
-      <p>Each input names 16 outputs from the chain by global index: the real one plus 15 decoys picked by the wallet, sorted ascending so the position says nothing. The wallet signs with <b>MLSAG</b> over two rows: the one-time keys P<sub>j</sub>, and the commitment differences C<sub>j</sub> − C′, where C′ is the input's pseudo-output commitment.</p>
-      <h3>Key images</h3>
-      <p>Signing reveals I = x·H<sub>p</sub>(P). The same output always gives the same I, so nodes refuse any transfer whose key image is already on chain or already waiting in the mempool.</p>
-      <h3>Balance</h3>
-      <p>Pseudo-output masks are chosen so that ΣC′ = ΣC<sub>out</sub> + fee·H. Nodes check that equation without learning any amount.</p>
-      <h3>Range proofs</h3>
-      <p>Each output commitment is split into 48 bit commitments C<sub>i</sub> = r<sub>i</sub>·G + b<sub>i</sub>·2<sup>i</sup>·H, with Σr<sub>i</sub> = y. A two-member ring signature over {C<sub>i</sub>, C<sub>i</sub> − 2<sup>i</sup>H} proves each b<sub>i</sub> is 0 or 1. The amount is therefore between 0 and 2<sup>48</sup> − 1 and cannot wrap around the group order to mint coins.</p>
-      <h3>Fees</h3>
-      <p>0.0001 tSELEN per started 1,000 bytes. A typical two-output transfer to quantum addresses is about 17 kB.</p>
+    <section id="connect">
+      <h2><small>05 · Connect</small>Private gateway</h2>
+      <p>A route puts an HTTPS API behind SELEN. Create one in the app or with <code>POST /api/gateway/routes</code> and <code>{ name, base, headerName, headerValue }</code>; you get an id and a gateway key once. Then call <code>https://selen.network/g/&lt;id&gt;/…</code> with the key as <code>x-selen-key</code> or <code>Authorization: Bearer</code>.</p>
+      <ul>
+        <li>The service on the other end sees SELEN's server and the user agent <code>SELEN-Gateway/1</code>: never your IP, cookies or browser.</li>
+        <li>The secret header is stored encrypted and added only on the way out.</li>
+        <li>Only public HTTPS hosts; internal networks are refused. 2,000 calls a day per route during the beta, 2 MB per request, 30 seconds per call. Nothing that passes through is logged; only a daily count per route.</li>
+      </ul>
     </section>
 
-    <section id="consensus">
-      <h2><small>06 · Consensus</small>Argon2id proof of work</h2>
-      <p>A block header holds version, height, previous block id, time, Merkle root of the transfers, difficulty and nonce. Its proof of work is Argon2id over the header bytes (2 MiB of memory, one pass, salt <code>SELEN-POW-v1-tst</code>). A header is valid when the 256-bit hash, read big-endian, is at most (2<sup>256</sup> − 1) / difficulty.</p>
-      <p>Difficulty retargets every block with a linearly weighted moving average over the last 45 solve times, aiming at 30 seconds. Timestamps must exceed the median of the last 11 blocks and may run at most 120 seconds ahead of a node's clock. Nodes follow the chain with the most cumulative work.</p>
-      <p>Nobody signs a block. There is no validator set, no stake and no block-signing key to steal.</p>
-      <h3>Emission</h3>
-      <p>The first transaction of each block is the coinbase. It pays 32 tSELEN plus fees to the miner's address as a one-time output. The reward halves every 1,051,200 blocks (about a year) down to a tail of 0.5 tSELEN. Coinbase amounts are public by design so anyone can audit supply; the receiver is still hidden.</p>
-    </section>
-
-    <section id="params">
-      <h2><small>07 · Parameters</small>Testnet constants</h2>
-      <table>
-        <tr><th>Constant</th><th>Value</th></tr>
-        <tr><td>network</td><td>selen-testnet-1</td></tr>
-        <tr><td>block time</td><td>30 s target, LWMA over 45 blocks</td></tr>
-        <tr><td>ring size</td><td>16</td></tr>
-        <tr><td>maturity</td><td>10 blocks before an output can sit in a ring</td></tr>
-        <tr><td>range proof</td><td>48 bits</td></tr>
-        <tr><td>KEM</td><td>ML-KEM-768 (FIPS 203), 1,184-byte keys, 1,088-byte capsules</td></tr>
-        <tr><td>group</td><td>ristretto255</td></tr>
-        <tr><td>proof of work</td><td>Argon2id, 2 MiB, t = 1, p = 1</td></tr>
-        <tr><td>units</td><td>1 tSELEN = 10<sup>8</sup> atomic units</td></tr>
-        <tr><td>limits</td><td>16 inputs, 16 outputs, 250 kB per transfer, 200 transfers or 4 MB per block</td></tr>
-        <tr><td>trusted setup</td><td>none</td></tr>
-      </table>
-    </section>
-
-    <section id="node">
-      <h2><small>08 · Running a node</small>Hold the chain yourself</h2>
-      <pre>npm install
-npm start                                   # own chain, built-in miner and faucet
-PEER=https://selen.network npm start       # follow the public testnet, verify every block</pre>
-      <p>With <code>PEER</code> set, the node downloads blocks in batches and re-checks proof of work, timestamps, difficulty, every ring signature, every range proof, every balance equation and every key image before it stores anything. If the peer shows a branch with more work, the node rolls back to the fork point and follows it. Transfers and blocks you submit locally are forwarded to the peer.</p>
-      <table>
-        <tr><th>Variable</th><th>Meaning</th></tr>
-        <tr><td>PORT</td><td>HTTP port, default 9310</td></tr>
-        <tr><td>DATA_DIR</td><td>where chain.db lives</td></tr>
-        <tr><td>MINER</td><td>0 to disable the built-in miner</td></tr>
-        <tr><td>MINER_THREADS / MINER_DUTY</td><td>threads, and the fraction of time they work</td></tr>
-        <tr><td>MINER_ADDRESS</td><td>reward address for the built-in miner</td></tr>
-        <tr><td>FAUCET</td><td>0 to disable the faucet</td></tr>
-      </table>
-    </section>
-
-    <section id="mining">
-      <h2><small>09 · Mining</small>Browser and command line</h2>
-      <p><a class="ac" href="/mine">/mine</a> runs Argon2id (WebAssembly) in one Web Worker per thread. It asks the node for a job tied to your address, searches nonces, and submits a block when the hash meets the target.</p>
-      <pre>node tools/miner.mjs --node https://selen.network --address selenq1… --threads 4</pre>
-      <p>The command-line miner uses Node's native Argon2id and the same job API. Each found block pays its full reward to your address.</p>
+    <section id="trade">
+      <h2><small>06 · Trade</small>Private swap</h2>
+      <p>Your wallet places ETH on the SealedSwap contract (<a href="https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=contract">0xb21D1E91f6dF12757241DA3a4f2C698879E77172</a>, verified source) together with a hash of the order: the token, your minimum and the payout address. Until it fills, the chain sees only an amount of ETH and that hash. The app then hands the sealed details to SELEN's relayer, which fills the order in one transaction through Uniswap on Robinhood Chain.</p>
+      <ul>
+        <li>Your ETH can go two ways: into the swap you sealed, at no less than your minimum, or back to you. You can refund an open order at any time.</li>
+        <li>ETH to USDG and ORBIO today. Orders are capped at 0.05 ETH until an outside audit.</li>
+      </ul>
     </section>
 
     <section id="api">
-      <h2><small>10 · Node API</small>Everything the site reads</h2>
-      <p>All responses are JSON. Amounts are strings in atomic units.</p>
+      <h2><small>07 · API reference</small>Every endpoint</h2>
       <table>
-        <tr><th>Endpoint</th><th>Returns</th></tr>
-        <tr><td>GET /api/status</td><td>height, tip, difficulty, hashrate, output and key-image counts, mempool size</td></tr>
-        <tr><td>GET /api/events</td><td>server-sent events: block, mempool, rollback</td></tr>
-        <tr><td>GET /api/blocks?before=&amp;limit=</td><td>block summaries, newest first</td></tr>
-        <tr><td>GET /api/block/:height|:id</td><td>header, Argon2id hash, transfers</td></tr>
-        <tr><td>GET /api/tx/:id</td><td>full transfer plus resolved ring members, for in-browser verification</td></tr>
-        <tr><td>GET /api/outputs?from=&amp;limit=</td><td>outputs by global index, for wallet scanning</td></tr>
-        <tr><td>GET /api/ring?ids=</td><td>keys and commitments of the given outputs</td></tr>
-        <tr><td>GET /api/keyimages?from=</td><td>spent key images since a height, plus pending ones</td></tr>
-        <tr><td>POST /api/tx</td><td>submit a signed transfer</td></tr>
-        <tr><td>GET /api/mining/job?address=</td><td>header template, target, Argon2id parameters</td></tr>
-        <tr><td>POST /api/mining/submit</td><td>{ job, nonce } → accepted block</td></tr>
-        <tr><td>POST /api/faucet</td><td>{ address } → testnet coins (one per address per 12 h)</td></tr>
-        <tr><td>GET /api/sync/blocks?from=</td><td>raw blocks for peers</td></tr>
+        <tr><th>Endpoint</th><th>What it does</th></tr>
+        <tr><td>GET /v1/models</td><td>models, context length, SELEN's price per million tokens</td></tr>
+        <tr><td>POST /v1/chat/completions</td><td>OpenAI chat completions; with a key, or without one and paid per call (402)</td></tr>
+        <tr><td>POST /v1/keys</td><td>{ amount_usd } → 402, then a prepaid key</td></tr>
+        <tr><td>POST /v1/keys/topup</td><td>{ amount_usd } with the key → 402, then the new balance</td></tr>
+        <tr><td>GET /v1/keys/me</td><td>balance, spend, calls and owner of the key</td></tr>
+        <tr><td>DELETE /v1/keys/me</td><td>close the key; the rest goes back to the owner</td></tr>
+        <tr><td>GET /.well-known/x402</td><td>the paid endpoints, network, asset and pay wallet</td></tr>
+        <tr><td>GET /api/pay</td><td>Pay settings: network, asset, pay wallet, minimums, markup</td></tr>
+        <tr><td>GET /api/think/models</td><td>models with prices, and the visitor's free messages left today</td></tr>
+        <tr><td>POST /api/think/keys</td><td>a free API key (300 calls a day)</td></tr>
+        <tr><td>POST /api/gateway/routes</td><td>create a Connect route</td></tr>
+        <tr><td>GET · DELETE /api/gateway/routes/:id</td><td>a route's use today, or delete it (with its key)</td></tr>
+        <tr><td>ANY /g/:id/…</td><td>call through a route</td></tr>
+        <tr><td>GET /api/trade/config</td><td>Private Swap contract, cap, tokens and relayer state</td></tr>
+        <tr><td>GET /api/trade/quote?amount=&amp;token=</td><td>a live Uniswap quote</td></tr>
+        <tr><td>POST /api/trade/fill</td><td>hand a placed order's sealed details to the relayer</td></tr>
       </table>
+      <p>Errors use the OpenAI shape: <code>{ "error": { "message", "type", "code" } }</code>. Payment codes include <code>payment_required</code>, <code>terms_mismatch</code>, <code>payment_replayed</code>, <code>insufficient_funds</code>, <code>insufficient_balance</code> and <code>max_tokens_required</code>.</p>
     </section>
 
     <section id="security">
-      <h2><small>11 · Security model</small>What holds, and against whom</h2>
+      <h2><small>08 · Who sees what</small>An honest table</h2>
       <table>
-        <tr><th>Property</th><th>Today</th><th>Against a quantum adversary</th></tr>
-        <tr><td>receiver, quantum address</td><td>hidden</td><td>hidden: ML-KEM-768</td></tr>
-        <tr><td>receiver, classic address</td><td>hidden</td><td>exposed to anyone who knows the address</td></tr>
-        <tr><td>amount</td><td>hidden</td><td>hidden: Pedersen commitments hide perfectly, and the encrypted amount is keyed by the KEM secret</td></tr>
-        <tr><td>which ring member was spent</td><td>hidden among 16</td><td>can be revealed: key images rest on discrete log</td></tr>
-        <tr><td>no inflation</td><td>sound</td><td>needs Perigee: binding of commitments rests on discrete log</td></tr>
+        <tr><th>What</th><th>Who can see it</th></tr>
+        <tr><td>What you ask Think</td><td>SELEN's server in memory while forwarding it, and the zero-retention model host while answering. Nothing is written down.</td></tr>
+        <tr><td>Your chats in the app</td><td>Only your browser</td></tr>
+        <tr><td>A Pay payment</td><td>Everyone, on Robinhood Chain: the paying wallet, the amount, the time</td></tr>
+        <tr><td>A key's use</td><td>SELEN: the key's hash, owner wallet, balance and each paid call's cost</td></tr>
+        <tr><td>A Connect call</td><td>The upstream sees SELEN, not you. SELEN forwards it and keeps a daily count</td></tr>
+        <tr><td>A sealed order</td><td>Everyone sees ETH and a hash until it fills; then the swap and payout are public</td></tr>
       </table>
-      <p>Put plainly: a future quantum computer could tell which of the sixteen ring members a recorded input really spent, and in principle forge new spends. It could not tell who received a payment sent to a <code>selenq1</code> address, or how much. Perigee moves spend proofs to hash-based constructions to close the first two gaps.</p>
-      <div class="callout">The code is new and has not been audited. Treat the testnet as an experiment.</div>
+      <div class="callout">Think does not run in sealed hardware, and nothing here has had an outside audit yet. Private Swap is capped at 0.05 ETH per order until one.</div>
     </section>
 
     <section id="token">
-      <h2><small>12 · $SELEN</small>The token</h2>
-      <p>$SELEN is a token on Robinhood Chain that funds development and carries the project to mainnet. It is separate from tSELEN, the testnet coin.</p>
+      <h2><small>09 · $SELEN</small>The token</h2>
+      <p>$SELEN is the Robinhood Chain token of the sealed layer, launched on Pons. Its creator fees fund holder rewards in ETH and a buyback and burn, below.</p>
       <p id="ca-line">Contract address: published at launch.</p>
     </section>
 
     <section id="fees">
-      <h2><small>13 · Fees and holder rewards</small>Where every fee goes</h2>
+      <h2><small>10 · Fees and holder rewards</small>Where every fee goes</h2>
       <p>Every $SELEN trade on Pons pays a 4% fee, before and after graduation. Pons keeps 0.3%. The other 3.7% is the creator fee, and it goes to one contract, the <b>SELEN Fee Router</b>, from the first trade. The router splits it the same way every time:</p>
       <table>
         <tr><th>Part</th><th>Of the creator fee</th><th>Of every trade</th><th>Where it goes</th></tr>
@@ -217,13 +184,13 @@ PEER=https://selen.network npm start       # follow the public testnet, verify e
       <p>Creator fees reach the router each time it harvests them from Pons; fees already earned but not yet harvested are shown too. Every fee, burn and payout is on <a href="/transparency">the transparency page</a>, live, with its transaction, and each burn and payout is posted in the Telegram group. The router is <a href="https://robinhoodchain.blockscout.com/address/0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349?tab=contract">0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349</a> on Robinhood Chain, with its source verified on Blockscout and Sourcify; the code is <code>contracts/src/SelenFeeRouter.sol</code> in <a href="https://github.com/SelenSeal/selen">the repository</a>.</p>
     </section>
 
+
     <section id="status">
-      <h2><small>14 · Current status</small>Where things stand</h2>
+      <h2><small>11 · Current status</small>Where things stand</h2>
       <ul>
-        <li><b>Live:</b> private testnet, quantum addresses, explorer with in-browser verification, browser wallet, faucet, browser and CLI mining, peer sync.</li>
-        <li><b>At launch:</b> $SELEN on Robinhood Chain, with holder rewards and buyback and burn from the first trade (see <a href="#fees">fees</a>).</li>
-        <li><b>Planned:</b> Perigee: hash-based spend proofs and full-chain anonymity, specified and reviewed in public.</li>
-        <li><b>After review:</b> mainnet from a fresh genesis with Perigee active at block one.</li>
+        <li><b>Live:</b> Think (chat and API), Pay (prepaid keys and pay per call in USDG), Connect (beta) and Private Swap (beta, capped) on Robinhood Chain.</li>
+        <li><b>Live:</b> $SELEN on Robinhood Chain, with holder rewards and buyback and burn from the first trade (see <a href="#fees">fees</a>).</li>
+        <li><b>Next:</b> an outside audit of Private Swap, more pairs and chains, sealed limit orders and holder perks. See the <a href="/#roadmap">roadmap</a>.</li>
       </ul>
     </section>
   </article>

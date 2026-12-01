@@ -7,13 +7,9 @@
 //
 // On when TRADE_CONTRACT is set and the relayer key file (TRADE_RELAYER_KEY_FILE, default
 // ~/.config/selen/bridge-operator.key) holds the key the contract names as relayer.
-import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
-import { JsonRpcProvider, Wallet, Contract, Interface, AbiCoder, keccak256, getAddress, isAddress, parseEther, formatEther, formatUnits } from "ethers";
+import { Contract, Interface, AbiCoder, keccak256, getAddress, isAddress, parseEther, formatEther, formatUnits } from "ethers";
+import { relayer, CHAIN_ID } from "./relayer.mjs";
 
-const RPC = process.env.TRADE_RPC || "https://rpc.mainnet.chain.robinhood.com";
-const CHAIN_ID = 4663;
 const WETH = "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73";
 const QUOTER = "0x33e885eD0Ec9bF04EcfB19341582aADCb4c8A9E7";
 export const TRADE_TOKENS = [
@@ -32,13 +28,8 @@ const QABI = ["function quoteExactInputSingle((address tokenIn,address tokenOut,
 
 export function createTrade({ log = console.log }) {
   const addr = process.env.TRADE_CONTRACT || "";
-  const provider = new JsonRpcProvider(RPC, CHAIN_ID, { staticNetwork: true });
-  let wallet = null;
-  try {
-    const raw = readFileSync(process.env.TRADE_RELAYER_KEY_FILE || join(homedir(), ".config", "selen", "bridge-operator.key"), "utf8");
-    const k = raw.match(/(0x)?[0-9a-fA-F]{64}/)?.[0];
-    if (k) wallet = new Wallet(k.startsWith("0x") ? k : "0x" + k, provider);
-  } catch {}
+  const R = relayer(); // shared with Pay: one queue for every relayer transaction
+  const provider = R.provider, wallet = R.wallet;
   const swap = addr && wallet ? new Contract(addr, ABI, wallet) : null;
   const quoter = new Contract(QUOTER, QABI, provider);
   const iface = new Interface(ABI);
@@ -110,7 +101,7 @@ export function createTrade({ log = console.log }) {
           // fill only if the market still clears the sealed minimum, so a failed swap costs no gas
           const now = await quote(t, o.amount);
           if (now < minOut) return fail(res, 409, `The price moved: ${formatUnits(now, t.decimals)} ${t.symbol} now, below your minimum. Refund or place again.`), true;
-          const tx = await swap.fill(id, t.address, fee, minOut, getAddress(b.payout), b.salt);
+          const tx = await R.exclusive((signer) => swap.connect(signer).fill(id, t.address, fee, minOut, getAddress(b.payout), b.salt));
           const rc = await tx.wait();
           let amountOut = null;
           for (const l of rc.logs) { try { const ev = iface.parseLog(l); if (ev?.name === "Filled") amountOut = ev.args.amountOut; } catch {} }

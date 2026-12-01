@@ -12,12 +12,11 @@ export async function api(path, opts = {}) {
   if (!r.ok) throw Object.assign(new Error(j.error || `HTTP ${r.status}`), { status: r.status });
   return j;
 }
-export const COIN = 100000000n;
-export function coin(atomic, digits = 4) {
-  const v = BigInt(atomic ?? 0);
-  const whole = v / COIN;
-  const frac = (v % COIN).toString().padStart(8, "0").slice(0, digits).replace(/0+$/, "");
-  return whole.toLocaleString("en-US") + (frac ? "." + frac : "");
+/** An amount in a token's decimals (USDG has 6, ETH 18). */
+export function units(atomic, decimals = 6, digits = decimals) {
+  const v = BigInt(atomic ?? 0), one = 10n ** BigInt(decimals);
+  const frac = (v % one).toString().padStart(decimals, "0").slice(0, digits).replace(/0+$/, "");
+  return (v / one).toLocaleString("en-US") + (frac ? "." + frac : "");
 }
 export const num = (n) => (n == null ? "—" : Number(n).toLocaleString("en-US"));
 export const short = (h, a = 8, b = 6) => (h && h.length > a + b + 1 ? `${h.slice(0, a)}…${h.slice(-b)}` : h || "");
@@ -27,12 +26,6 @@ export function ago(t) {
   if (s < 3600) return `${Math.floor(s / 60)}m ago`;
   if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
   return `${Math.floor(s / 86400)}d ago`;
-}
-export function hashrate(h) {
-  if (h == null) return "—";
-  if (h >= 1e6) return (h / 1e6).toFixed(2) + " MH/s";
-  if (h >= 1e3) return (h / 1e3).toFixed(2) + " kH/s";
-  return h.toFixed(0) + " H/s";
 }
 let toastT;
 export function toast(msg) {
@@ -81,11 +74,11 @@ export function caChip() {
     : `<span class="ca" title="The token contract is published at launch"><span class="cap">$${t}</span><code>Contract announced at launch</code></span>`;
 }
 
-const NAV = [["/explorer", "Explorer"], ["/dashboard", "App"], ["/docs", "Docs"], ["/verify", "Verify"], ["/transparency", "Transparency"], ["/whitepaper", "Whitepaper"]];
+const NAV = [["/dashboard", "App"], ["/docs", "Docs"], ["/verify", "Verify"], ["/transparency", "Transparency"], ["/whitepaper", "Whitepaper"]];
 
 function header() {
   const here = location.pathname.replace(/\/$/, "") || "/";
-  const on = (p) => (here === p || (p === "/explorer" && /^\/(block|tx)\//.test(here)) ? "on" : "");
+  const on = (p) => (here === p ? "on" : "");
   const el = document.querySelector("header.top");
   if (!el) return;
   el.innerHTML = `
@@ -106,17 +99,17 @@ function footer() {
     <div class="f-top">
       <div class="f-brand">
         <a class="logo" href="/" style="font-size:30px">${MARK(40)}<span>selen</span></a>
-        <p class="f-tag">A private proof-of-work chain. Receivers and amounts sealed with lattices from the first block.</p>
+        <p class="f-tag">The sealed layer for Robinhood Chain. Think, pay, connect and trade without being watched.</p>
         <div class="fca">${caChip()}</div>
       </div>
       <div class="cols">
-        <div><h5>Network</h5><a href="/explorer">Explorer</a><a href="/dashboard">SELEN App</a><a href="/wallet">Wallet</a><a href="/dashboard#/faucet">Test coins</a></div>
-        <div><h5>Learn</h5><a href="/docs">Documentation</a><a href="/verify">Verify</a><a href="/transparency">Transparency</a><a href="/whitepaper">Whitepaper</a><a href="/#pay">How a payment works</a></div>
-        <div><h5>Project</h5><a href="/#roadmap">Roadmap</a><a href="/#why">Why SELEN</a><a href="/docs#api">Node API</a></div>
+        <div><h5>Products</h5><a href="/dashboard#/think">Private AI</a><a href="/dashboard#/pay">Private Payments</a><a href="/dashboard#/connect">Private Gateway</a><a href="/dashboard#/trade">Private Swap</a></div>
+        <div><h5>Learn</h5><a href="/docs">Documentation</a><a href="/verify">Verify</a><a href="/transparency">Transparency</a><a href="/whitepaper">Whitepaper</a></div>
+        <div><h5>Project</h5><a href="/#roadmap">Roadmap</a><a href="/#why">Why SELEN</a><a href="/docs#api">API</a></div>
         <div><h5>Elsewhere</h5>${S.x ? `<a href="${esc(S.x)}" target="_blank" rel="noopener">X</a>` : soon("X")}${S.github ? `<a href="${esc(S.github)}" target="_blank" rel="noopener">GitHub</a>` : soon("GitHub")}</div>
       </div>
     </div>
-    <div class="f-bot"><span>SELEN is a public testnet. tSELEN has no value. $SELEN is the ${esc(S.chain || "Robinhood Chain")} token that carries the project to mainnet.</span><span>Open source · BSD-3-Clause</span></div>
+    <div class="f-bot"><span>$SELEN is the ${esc(S.chain || "Robinhood Chain")} token of the sealed layer. No outside audit yet.</span><span>Open source · BSD-3-Clause</span></div>
   </div>`;
 }
 
@@ -163,26 +156,3 @@ if (document.querySelector("#app, #root")) {
   scan();
 }
 
-// ---------- live chain feed (SSE with polling fallback) ----------
-const subs = new Set();
-let lastStats = null, es = null;
-export function onChain(fn) {
-  subs.add(fn);
-  if (lastStats) fn({ type: "stats", stats: lastStats });
-  if (!es) startFeed();
-  return () => subs.delete(fn);
-}
-function emit(ev) { if (ev.stats) lastStats = ev.stats; subs.forEach((f) => f(ev)); }
-function startFeed() {
-  try {
-    es = new EventSource("/api/events");
-    es.addEventListener("hello", (m) => emit({ type: "stats", stats: JSON.parse(m.data) }));
-    es.addEventListener("block", (m) => emit(JSON.parse(m.data)));
-    es.addEventListener("rollback", (m) => emit(JSON.parse(m.data)));
-    es.addEventListener("mempool", (m) => emit(JSON.parse(m.data)));
-  } catch {}
-  setInterval(async () => {
-    if (es && es.readyState === 1) return;
-    try { const st = await api("/api/status"); emit({ type: "stats", stats: st }); } catch {}
-  }, 15000);
-}

@@ -696,3 +696,12 @@ a.chip2:hover { border-color: var(--ice); }
 }
 /* an intro paragraph above a form keeps its breathing room */
 p.body + .field { margin-top: 16px; }
+
+/* Pay keys */
+.key.py { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center; }
+.key.py .pybal { font: 500 15px var(--mono, monospace); color: var(--ink, #eef5e6); text-align: right; }
+.key.py .py-act { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* the sealed layer: product cards across the overview */
+.ov .prodc { grid-column: 1 / -1; }
+.r-net b.no-label::before { content: none; }
+.ov .prodc .prods { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }

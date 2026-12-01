@@ -1,8 +1,7 @@
-// Publishes the SelenBridge source for the deployed address: Sourcify (exact metadata match) and Blockscout
+// Publishes a contract's source for its deployed address: Sourcify (exact metadata match) and Blockscout
 // (standard JSON input, sent from inside a Blockscout page because its API sits behind Cloudflare).
-//   node tools/verify-source.mjs            (address from config/bridge-4663.json)
-//   node tools/verify-source.mjs 0x…
-//   NAME=SealedSwap node tools/verify-source.mjs 0x…   (any contract in contracts/src)
+//   NAME=SealedSwap node tools/verify-source.mjs 0x…       (any contract in contracts/src)
+//   NAME=SelenFeeRouter node tools/verify-source.mjs 0x…
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import puppeteer from 'puppeteer-core'
@@ -11,8 +10,8 @@ const ROOT = new URL('..', import.meta.url).pathname
 const pd = `${process.env.HOME}/.cache/puppeteer/chrome`
 const CHROME = process.env.CHROME || `${pd}/${fs.readdirSync(pd).sort().pop()}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`
 const EX = 'https://robinhoodchain.blockscout.com'
-const NAME = process.env.NAME || 'SelenBridge'
-const ADDR = process.argv[2] || JSON.parse(fs.readFileSync(ROOT + 'config/bridge-4663.json', 'utf8')).contract
+const NAME = process.env.NAME || 'SealedSwap'
+const ADDR = process.argv[2]
 if (!ADDR) { console.log('no contract address'); process.exit(1) }
 
 const out = JSON.parse(fs.readFileSync(ROOT + `contracts/out/${NAME}.sol/${NAME}.json`, 'utf8'))

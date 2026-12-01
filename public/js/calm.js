@@ -1,6 +1,6 @@
-// SELEN landing (calm edition): nav menus, film shots that play once and hold their last frame, live chain numbers,
-// the latest blocks and the $SELEN contract pill.
-import { $, $$, api, esc, num, ago, hashrate, copy, onChain } from "/js/common.js";
+// SELEN landing (calm edition): nav menus, film shots that play once and hold their last frame, the live model list
+// with prices, and the $SELEN contract pill.
+import { $, $$, api, esc, num, copy } from "/js/common.js";
 
 const S = window.SITE || {};
 
@@ -187,36 +187,19 @@ function galaxy(frame, g) {
 const rv = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); } }), { threshold: 0.12 });
 $$(".sec-head, .watch-copy, .watch-table, .start-card, .holders-copy, .holders-list, .closing-copy").forEach((el) => { el.classList.add("rv"); rv.observe(el); });
 
-// ---------- live numbers ----------
-function paintStats(st) {
-  if (!st || !document.getElementById("lv-h")) return;
-  $("#lv-h").textContent = `block ${num(st.height)}`;
-  $("#lv-r").textContent = hashrate(st.hashrate);
-  $("#lv-t").textContent = `${(Number(st.avgBlockTime) || 30).toFixed(1)} s on average, target 30 s`;
-  if (st.reward) $("#lv-w").textContent = `${(Number(BigInt(st.reward)) / 1e8).toLocaleString("en-US")} tSELEN per block`;
-}
-const BLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l7.6 4.4v8.8L12 20.8l-7.6-4.4V7.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.6 7.7L12 12l7.4-4.3M12 12v8.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-let lastTip = 0;
-async function paintBlocks() {
+// ---------- open models, read live from Think ----------
+async function paintModels() {
+  const g = $("#md-grid");
+  if (!g) return;
   try {
-    const r = await api("/api/blocks?limit=6");
-    const fresh = lastTip && r.tip > lastTip;
-    $("#bk-count").textContent = `The latest of ${num(r.tip + 1)} blocks`;
-    $("#bk-grid").innerHTML = r.blocks.map((b, i) => {
-      const xfer = Math.max(0, b.ntx - 1);
-      return `<a class="bk${fresh && i === 0 ? " new" : ""}" href="/block/${b.height}"><span class="bk-ic">${BLOCK}</span>
-        <span class="bk-id"><b>block-${b.height}</b><span>${xfer ? `${xfer} sealed transfer${xfer > 1 ? "s" : ""}` : "coinbase only"}, ${num(b.size)} bytes</span></span>
-        <span class="bk-v">${esc(ago(b.time))}<small>difficulty ${num(b.diff)}</small></span></a>`;
-    }).join("");
-    lastTip = r.tip;
-  } catch { if (!$("#bk-grid").children.length) $("#bk-grid").innerHTML = `<p class="bk-empty">The node is not answering right now.</p>`; }
+    const r = await api("/api/think/models");
+    const px = (n) => (n == null ? "—" : n < 0.01 ? "under $0.01" : "$" + n.toFixed(2));
+    g.innerHTML = r.models.map((m) => `<a class="md" href="/dashboard#/think"><span class="md-by">${esc(m.by)}</span><b>${esc(m.name)}</b><span class="md-note">${esc(m.note)} · ${num(Math.round(m.ctx / 1000))}K context</span>
+      <span class="md-px">${m.price ? `${px(m.price.inPerM)} in · ${px(m.price.outPerM)} out <small>per 1M tokens</small>` : "price on request"}</span></a>`).join("");
+    const c = $("#md-count"); if (c) c.textContent = `${r.models.length} open models, ${num(r.perDay)} free messages a day`;
+  } catch { g.innerHTML = `<p class="bk-empty">Think is not answering right now.</p>`; }
 }
-onChain((ev) => {
-  if (ev.stats) paintStats(ev.stats);
-  if (ev.type === "block") paintBlocks();
-});
-api("/api/status").then(paintStats).catch(() => {});
-paintBlocks();
+paintModels();
 
 // ---------- $SELEN contract ----------
 if (S.ca) {

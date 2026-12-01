@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SELEN · The sealed layer for Robinhood Chain</title>
-<meta name="description" content="Think, pay, connect and trade without being watched. SELEN seals receivers and amounts with lattices, so what you do stays yours, today and after Q-day.">
+<meta name="description" content="Think, pay, connect and trade without being watched. Private AI on hosts that keep no data, payments in USDG without an account, any API without your name, and swaps nobody can front-run.">
 <meta name="theme-color" content="#050705">
 <meta property="og:title" content="SELEN · The sealed layer for Robinhood Chain"><meta property="og:description" content="Think, pay, connect and trade without being watched.">
 <meta property="og:image" content="https://selen.network/img/calm/hero2.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32.png?v=6" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.png?v=6" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/img/calm/hero2.jpg" as="image">
-<link rel="stylesheet" href="/css/calm.css?v=4">
+<link rel="stylesheet" href="/css/calm.css?v=5">
 <script src="/config.js"></script>
 </head>
 <body class="calm">
@@ -23,15 +23,15 @@
       <div class="dd"><button class="dd-btn" aria-expanded="false">Products<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
         <div class="dd-menu">
           <a href="/dashboard#/think"><b>Private AI</b><span>Chat with open models, nothing kept</span></a>
-          <a href="#pay"><b>Private Payments</b><span>Sealed transfers, live on the testnet</span></a>
+          <a href="#pay"><b>Private Payments</b><span>USDG keys and pay per call, no account</span></a>
           <a href="/dashboard#/connect"><b>Private Gateway</b><span>Reach any API without your name</span></a>
           <a href="/dashboard#/trade"><b>Private Swap</b><span>Sealed orders on Robinhood Chain</span></a>
         </div></div>
       <div class="dd"><button class="dd-btn" aria-expanded="false">App<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
         <div class="dd-menu">
-          <a href="/dashboard"><b>SELEN App</b><span>Balance, sealed transfers and your profile</span></a>
-          <a href="/explorer"><b>Explorer</b><span>Every block, and a check for every transfer</span></a>
-          <a href="/docs#api"><b>Node API</b><span>Blocks, transfers and proofs in plain JSON</span></a>
+          <a href="/dashboard"><b>SELEN App</b><span>Private AI, Pay keys, routes and swaps</span></a>
+          <a href="/dashboard#/think"><b>SELEN Chat</b><span>Ask privately, free every day</span></a>
+          <a href="/docs#api"><b>API</b><span>OpenAI-compatible, with x402 payments</span></a>
         </div></div>
       <a href="/docs">Docs</a>
       <a href="/verify">Verify</a>
@@ -58,8 +58,8 @@
     <div class="open-copy">
       <span class="open-chain"><img src="/img/mark.webp" width="18" height="18" alt="">Built for Robinhood Chain</span>
       <h1>The sealed layer<br>for Robinhood Chain.</h1>
-      <p class="open-lede">Think, pay, connect and trade without being watched. SELEN seals who you pay and how much with lattice cryptography, so it stays yours today and after Q-day.</p>
-      <div class="open-cta"><a class="pill dark lg" href="/dashboard">Open app</a><a class="pill lg" href="/dashboard#/send">Send a private payment</a><a class="link" href="/docs">Read the docs</a></div>
+      <p class="open-lede">Think, pay, connect and trade without being watched. Private AI on hosts that keep no data, payments without an account, any API without your name, and swaps nobody can front-run.</p>
+      <div class="open-cta"><a class="pill dark lg" href="/dashboard">Open app</a><a class="pill lg" href="/dashboard#/think">Try a private chat, free</a><a class="link" href="/docs">Read the docs</a></div>
     </div>
     <div class="open-index">
       <a href="#think"><i>01</i><b>Think</b><span>Private AI</span></a>
@@ -74,17 +74,17 @@
 <section class="sec watch" id="why">
   <div class="wrap watch-in">
     <div class="watch-copy">
-      <h2>Robinhood Chain is public. Anyone can watch your wallet.</h2>
-      <p>Every balance, every payment and every trade on a public chain can be read by anyone, forever. SELEN seals them with math you can check, not with a promise.</p>
+      <h2>Most of what you do online is watched. SELEN keeps it to you.</h2>
+      <p>AI services keep what you ask, APIs know who calls them, and public chains show every order before it fills. SELEN puts a sealed layer in between, and shows you how to check it.</p>
     </div>
     <div class="watch-table">
-      <div class="wt-row wt-head"><span>Who can see it</span><span>A public chain</span><span>SELEN</span></div>
-      <div class="wt-row"><b>Your balance</b><span>Anyone with your address</span><em>Only you, from your own keys</em></div>
-      <div class="wt-row"><b>Who you paid</b><span>Printed on every transfer</span><em>Sealed in an ML-KEM-768 capsule</em></div>
-      <div class="wt-row"><b>How much</b><span>Public to anyone</span><em>Hidden in a commitment, with a range proof</em></div>
-      <div class="wt-row"><b>Who sent it</b><span>Signed in the open</span><em>One of 16 in a ring signature<sup>*</sup></em></div>
-      <div class="wt-row"><b>Your proof</b><span>Trust the explorer</span><em>Check each transfer in your browser</em></div>
-      <p class="wt-note"><sup>*</sup> The ring still rests on elliptic curves today, so a future quantum computer could point out the real sender. Receivers and amounts stay sealed. Perigee, the planned upgrade, moves spend proofs to hash-based proofs.</p>
+      <div class="wt-row wt-head"><span>Who can see it</span><span>A typical service</span><span>SELEN</span></div>
+      <div class="wt-row"><b>What you ask</b><span>Kept for review, sometimes for training</span><em>Sent only to model hosts that keep no data, never stored on SELEN</em></div>
+      <div class="wt-row"><b>Who you are</b><span>Account, email, card</span><em>No account. A wallet only signs a payment</em></div>
+      <div class="wt-row"><b>Your API keys</b><span>Sent from your machine with every call</span><em>Sealed on SELEN, added on the way out</em></div>
+      <div class="wt-row"><b>Your swap</b><span>In public before it fills</span><em>An amount of ETH and a hash until it fills</em></div>
+      <div class="wt-row"><b>Your proof</b><span>A privacy policy</span><em>Open code, verified contracts, payments settled on chain</em></div>
+      <p class="wt-note">While SELEN forwards a request, its server holds it in memory; nothing is written down. Payments are public on Robinhood Chain: that a wallet paid SELEN, and how much. Both are spelled out on <a href="/verify">/verify</a>.</p>
     </div>
   </div>
 </section>
@@ -110,15 +110,16 @@
     <div class="film-media"><div class="frame"><img src="/img/calm/pay.jpg" alt="" loading="lazy"><video muted playsinline preload="none" data-film="pay" data-loop></video></div></div>
     <div class="chapter-shade"></div>
     <div class="wrap chapter-inner"><div class="chapter-copy">
-      <span class="chapter-tag"><span>02</span>Private Payments <em>Testnet</em></span>
-      <h2>It pays without giving a name.</h2>
-      <p>Every SELEN transfer signs inside a ring of 16, hides its amount and seals the receiver in a lattice capsule. The network checks it without learning any of it.</p>
-      <div class="code"><span class="code-t">What every transfer carries</span>
-        <div class="code-r"><span>ring</span><code>16 outputs, one of them real</code></div>
-        <div class="code-r"><span>amount</span><code>commitment + 48-bit range proof</code></div>
-        <div class="code-r"><span>receiver</span><code class="g">ML-KEM-768 capsule, 1,088 bytes</code></div></div>
-      <p class="chapter-note">Live on the SELEN testnet with free test coins. The bridge for $SELEN opens with mainnet beta.</p>
-      <a class="link" href="/dashboard#/send">Send a private payment</a>
+      <span class="chapter-tag"><span>02</span>Private Payments</span>
+      <h2>It pays without an account.</h2>
+      <p>Fund a key with USDG on Robinhood Chain, or let an agent pay for each call. Your wallet signs once; SELEN's relayer sends it and pays the gas.</p>
+      <div class="code"><span class="code-t">What a payment asks of you</span>
+        <div class="code-r"><span>account</span><code class="g">none: a wallet signs one authorization</code></div>
+        <div class="code-r"><span>gas</span><code>paid by SELEN's relayer</code></div>
+        <div class="code-r"><span>per call</span><code>x402: the price comes back with a 402</code></div>
+        <div class="code-r"><span>leftover</span><code>back to your wallet when you close the key</code></div></div>
+      <p class="chapter-note">USDG on Robinhood Chain. A payment is public on chain: which wallet paid SELEN and how much. What you asked never is.</p>
+      <a class="link" href="/dashboard#/pay">Open Pay</a>
     </div></div>
   </section>
   <section class="chapter film-shot" id="connect">
@@ -159,14 +160,14 @@
       <article class="start-card">
         <span class="start-tag">For you</span>
         <h3>SELEN App</h3>
-        <p>Private AI chat and sealed payments in one app. Connect the wallet you already use, or make one in a minute; nothing asks for an email.</p>
+        <p>Private AI chat, Pay keys, private routes and sealed swaps in one app. It opens without an account; a wallet is only asked for to pay or trade.</p>
         <div class="start-cta"><a class="pill dark lg" href="/dashboard">Open app</a></div>
         <div class="start-shot"><img src="/img/calm/dashboard.webp" alt="The SELEN app" loading="lazy"></div>
       </article>
       <article class="start-card">
         <span class="start-tag">For what you're building</span>
         <h3>One line changes</h3>
-        <p>SELEN Think speaks the OpenAI API, so your SDK and streaming keep working. Seven open models, served only by hosts that keep no data.</p>
+        <p>SELEN Think speaks the OpenAI API, so your SDK and streaming keep working. Seven open models, served only by hosts that keep no data; agents can pay per call with x402.</p>
         <div class="diff"><span><i>-</i> base_url="https://api.openai.com/v1"</span><span class="g"><i>+</i> base_url="https://selen.network/v1"</span></div>
         <div class="start-cta"><a class="pill dark lg" href="/dashboard#/think">Get an API key</a><a class="link" href="/docs#api">Read the docs</a></div>
       </article>
@@ -174,12 +175,12 @@
   </div>
 </section>
 
-<!-- live blocks -->
-<section class="sec catalog" id="blocks">
+<!-- models -->
+<section class="sec catalog" id="models">
   <div class="wrap">
-    <div class="sec-head"><h2>Sealed, block by block.</h2><p><span id="bk-count">The latest blocks</span>, read live from the node. Amounts and receivers stay sealed inside every one.</p></div>
-    <div class="bk-grid" id="bk-grid"></div>
-    <a class="link" href="/explorer">Open the explorer</a>
+    <div class="sec-head"><h2>Open models, nothing kept.</h2><p><span id="md-count">Open models</span>, read live from Think, with SELEN's price per million tokens.</p></div>
+    <div class="md-grid" id="md-grid"></div>
+    <a class="link" href="/dashboard#/think">Open Think</a>
   </div>
 </section>
 
@@ -187,16 +188,16 @@
 <section class="sec holders" id="token">
   <div class="wrap holders-in">
     <div class="holders-copy">
-      <h2>Hold $SELEN, carry it to mainnet.</h2>
-      <p>$SELEN is the Robinhood Chain token that funds the sealed layer. The bridge is built to carry it into the sealed chain.</p>
-      <a class="link" href="/whitepaper">Read the whitepaper</a>
+      <h2>Hold $SELEN, share the fees.</h2>
+      <p>$SELEN is the Robinhood Chain token of the sealed layer. From the first trade, 18.9% of every creator fee goes to holders in ETH and 8.1% buys $SELEN and burns it, through a contract with verified source.</p>
+      <a class="link" href="/transparency">See every fee, burn and payout</a>
       <span class="ca" id="ca"><b>$SELEN CA</b><code>Announced at launch</code></span>
     </div>
     <div class="holders-list">
       <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c3-8 7-12 14-14-1 6-5 11-12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19l6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>Robinhood Chain</b><span>$SELEN, our home chain</span></div>
-      <div class="hl-row"><span class="hl-ic"><img src="/img/mark.webp" alt=""></span><b>SELEN testnet</b><span>sealed transfers · live</span></div>
-      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Bridge</b><span>$SELEN into the sealed chain · beta</span></div>
-      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 4v9l-7 4-7-4v-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>Mainnet</b><span>a fresh genesis · after review</span></div>
+      <div class="hl-row"><span class="hl-ic"><img src="/img/mark.webp" alt=""></span><b>Holder rewards</b><span>ETH to holders · checked every 30 min</span></div>
+      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c2 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>Buyback and burn</b><span>$SELEN to the dead address · every 10 min</span></div>
+      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 4v9l-7 4-7-4v-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>Fee router</b><span>verified source · no access to the pools</span></div>
     </div>
   </div>
 </section>
@@ -208,7 +209,7 @@
     <div class="rm-grid">
       <div class="rm-col now">
         <span class="rm-phase">Now</span>
-        <div class="rm-item"><b>The sealed layer, live</b><span>The SELEN testnet, with Think, Pay, Connect and Private Swap on Robinhood Chain.</span></div>
+        <div class="rm-item"><b>The sealed layer, live</b><span>Think, Pay, Connect and Private Swap on Robinhood Chain, in one app and one API.</span></div>
         <div class="rm-item"><b>Proofs, not promises</b><span>Every claim next to a way to check it yourself, with live numbers, on <a class="link rm-a" href="/verify">/verify</a>.</span></div>
         <div class="rm-item"><b>$SELEN on Robinhood Chain</b><span>The token that funds the sealed layer, announced in the group and on X at launch.</span></div>
         <div class="rm-item"><b>Holder rewards, buyback and burn</b><span>From the first trade, 18.9% of every creator fee goes to holders in ETH and 8.1% buys $SELEN and burns it, checked every 30 and every 10 minutes. Live on <a class="link rm-a" href="/transparency">/transparency</a>.</span></div>
@@ -224,11 +225,8 @@
       </div>
       <div class="rm-col later">
         <span class="rm-phase">Later</span>
-        <div class="rm-item"><b>View keys</b><span>Show one payment to an accountant or auditor with a read-only key, without making anything public.</span></div>
-        <div class="rm-item"><b>Agents that pay privately</b><span>An SDK so AI agents can call APIs through Connect and pay with sealed payments.</span></div>
-        <div class="rm-item"><b>Mainnet Beta</b><span>The bridge opens: $SELEN and private USDG on one sealed chain.</span></div>
-        <div class="rm-item"><b>Perigee</b><span>Spend proofs move to hash-based proofs, so senders stay sealed after Q-day too.</span></div>
-        <div class="rm-item"><b>Mainnet</b><span>A fresh genesis, after the outside audit of the chain.</span></div>
+        <div class="rm-item"><b>Agents that pay privately</b><span>An SDK so AI agents can call APIs through Connect and pay for each call in USDG.</span></div>
+        <div class="rm-item"><b>More ways to pay</b><span>More stablecoins and more chains for Pay, as they are checked.</span></div>
       </div>
     </div>
   </div>
@@ -249,13 +247,13 @@
 <footer class="footer">
   <div class="wrap footer-in">
     <div class="f-brand"><a class="brand" href="/"><img src="/img/mark.webp" width="30" height="30" alt=""><span>Selen</span></a><p>The sealed layer for Robinhood Chain.</p></div>
-    <div class="f-col"><h4>Products</h4><a href="/dashboard#/think">Private AI</a><a href="#pay">Private Payments</a><a href="/dashboard#/connect">Private Gateway</a><a href="/dashboard#/trade">Private Swap</a><a href="/dashboard">SELEN App</a></div>
-    <div class="f-col"><h4>Developers</h4><a href="/docs">Docs</a><a href="/docs#api">Node API</a><a href="/verify">Verify</a><a href="/transparency">Transparency</a><a href="/explorer">Status</a><a href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="f-col"><h4>Products</h4><a href="/dashboard#/think">Private AI</a><a href="/dashboard#/pay">Private Payments</a><a href="/dashboard#/connect">Private Gateway</a><a href="/dashboard#/trade">Private Swap</a><a href="/dashboard">SELEN App</a></div>
+    <div class="f-col"><h4>Developers</h4><a href="/docs">Docs</a><a href="/docs#api">API</a><a href="/verify">Verify</a><a href="/transparency">Transparency</a><a href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">GitHub</a></div>
     <div class="f-col"><h4>Project</h4><a href="/whitepaper">Whitepaper</a><a href="#roadmap">Roadmap</a><a href="#token">$SELEN</a><a href="https://x.com/Selenseal" target="_blank" rel="noopener">X</a><a href="https://t.me/SelenSeal" target="_blank" rel="noopener">Telegram</a></div>
   </div>
-  <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>Testnet coins have no value.</span></div>
+  <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>No outside audit yet.</span></div>
 </footer>
 
-<script type="module" src="/js/calm.js?v=2"></script>
+<script type="module" src="/js/calm.js?v=3"></script>
 </body>
 </html>
