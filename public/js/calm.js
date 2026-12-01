@@ -202,10 +202,24 @@ async function paintModels() {
 paintModels();
 
 // ---------- $SELEN contract ----------
-if (S.ca) {
+// shown in full (never shortened) so anyone can check it character by character; before launch it says so
+if (S.ca && /^0x[0-9a-fA-F]{40}$/.test(S.ca)) {
   const ca = $("#ca");
-  ca.classList.add("has");
-  ca.title = "Copy the $SELEN contract address";
-  ca.querySelector("code").textContent = `${S.ca.slice(0, 10)}…${S.ca.slice(-8)}`;
-  ca.onclick = () => copy(S.ca, "Contract address copied");
+  if (ca) {
+    ca.classList.add("has");
+    ca.title = "Copy the $SELEN contract address";
+    ca.querySelector("code").textContent = S.ca;
+    ca.onclick = () => copy(S.ca, "Contract address copied");
+  }
+  const box = $("#hero-ca"), btn = $("#hero-ca-copy");
+  if (box && btn) {
+    box.classList.add("has");
+    $("#hero-ca-v").textContent = S.ca;
+    btn.hidden = false;
+    btn.onclick = () => {
+      copy(S.ca, "Contract address copied");
+      btn.classList.add("done"); btn.querySelector("span").textContent = "Copied";
+      setTimeout(() => { btn.classList.remove("done"); btn.querySelector("span").textContent = "Copy"; }, 1600);
+    };
+  }
 }
