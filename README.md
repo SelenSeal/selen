@@ -20,7 +20,7 @@ Contracts on Robinhood Chain (chain id 4663):
 
 Every claim, with a way to check it yourself: [selen.network/verify](https://selen.network/verify).
 
-Roadmap, no dates: more chains for Private Swap and the app (Base, Arbitrum, Elysium, Arc, Solana and more), sealed orders for the stock tokens on Robinhood Chain, an outside audit of Private Swap, then Mainnet Beta (the bridge opens), Perigee (hash-based spend proofs) and mainnet. See [selen.network/#roadmap](https://selen.network/#roadmap).
+Roadmap, no dates: more chains for Private Swap and the app (Base, Arbitrum, Elysium, Arc, Solana and more), sealed orders for the stock tokens on Robinhood Chain, sealed limit orders, holder perks, buyback and burn once SELEN earns fees, an outside audit of Private Swap and a bug bounty, then view keys, an SDK for agents that pay privately, Mainnet Beta (the bridge opens), Perigee (hash-based spend proofs) and mainnet. See [selen.network/#roadmap](https://selen.network/#roadmap).
 
 One Node.js program is the node, explorer, browser wallet, faucet, miner and the products above.
 

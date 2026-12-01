@@ -264,6 +264,7 @@ body.menu .burger span:last-child { top: 19px; transform: rotate(-45deg); }
 .rm-item { display: grid; gap: 6px; padding: 18px 0 20px; border-top: 1px solid var(--line); }
 .rm-item b { font: 400 21px/1.2 var(--serif); letter-spacing: -.02em; color: var(--ink); }
 .rm-item > span { color: var(--body); font-size: 15px; line-height: 1.55; }
+.rm-a { font-size: inherit; }
 .rm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .rm-chips i { font-style: normal; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line-2); font: 400 12.5px/1 var(--mono); color: var(--ink); }
 .rm-chips i:last-child { color: var(--muted); border-style: dashed; }
