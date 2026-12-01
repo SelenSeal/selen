@@ -75,7 +75,7 @@ const TYPES = {
 };
 const ROUTES = {
   "/": "/index.html", "/explorer": "/explorer.html", "/wallet": "/wallet.html", "/mine": "/mine.html",
-  "/docs": "/docs.html", "/verify": "/verify.html", "/whitepaper": "/whitepaper.html", "/faucet": "/wallet.html", "/bridge": "/bridge.html",
+  "/docs": "/docs.html", "/verify": "/verify.html", "/transparency": "/transparency.html", "/whitepaper": "/whitepaper.html", "/faucet": "/wallet.html", "/bridge": "/bridge.html",
   "/dashboard": "/dashboard.html",
 };
 

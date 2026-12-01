@@ -25,7 +25,8 @@
     <a href="#api"><span>10</span>Node API</a>
     <a href="#security"><span>11</span>Security model</a>
     <a href="#token"><span>12</span>$SELEN</a>
-    <a href="#status"><span>13</span>Current status</a>
+    <a href="#fees"><span>13</span>Fees and holder rewards</a>
+    <a href="#status"><span>14</span>Current status</a>
   </aside>
   <article class="doc">
     <section id="intro">
@@ -183,11 +184,43 @@ PEER=https://selen.network npm start       # follow the public testnet, verify e
       <p id="ca-line">Contract address: published at launch.</p>
     </section>
 
+    <section id="fees">
+      <h2><small>13 · Fees and holder rewards</small>Where every fee goes</h2>
+      <p>Every $SELEN trade on Pons pays a 4% fee, before and after graduation. Pons keeps 0.3%. The other 3.7% is the creator fee, and it goes to one contract, the <b>SELEN Fee Router</b>, from the first trade. The router splits it the same way every time:</p>
+      <table>
+        <tr><th>Part</th><th>Of the creator fee</th><th>Of every trade</th><th>Where it goes</th></tr>
+        <tr><td>Holders</td><td>18.9% (7 of 37)</td><td>0.7%</td><td>Kept in the router, paid to holders in ETH every 30 minutes</td></tr>
+        <tr><td>Burn</td><td>8.1% (3 of 37)</td><td>0.3%</td><td>Kept in the router, spent on buying $SELEN that is burned, every 10 minutes</td></tr>
+        <tr><td>Marketing</td><td>54.1% (20 of 37)</td><td>2%</td><td>Sent to the marketing wallet on every harvest: marketing, operations, features and utility</td></tr>
+        <tr><td>Dev team</td><td>18.9% (7 of 37)</td><td>0.7%</td><td>Sent to the dev team wallet on every harvest</td></tr>
+      </table>
+      <h3>Holder rewards</h3>
+      <ul>
+        <li>A check runs every 30 minutes, on the hour and the half hour.</li>
+        <li>You are paid when your wallet held at least <b>$25</b> of $SELEN at this check <b>and</b> at the one before. For the 14:30 payout, that means at 14:00 and at 14:30. Buying at 14:29 and selling at 14:31 earns nothing.</li>
+        <li>The holder pool is shared by token share: twice the tokens, twice the reward. It is paid in ETH, straight to your wallet. There is nothing to claim.</li>
+        <li>If you sell everything, you are out until you hold $25 or more again for two checks in a row.</li>
+        <li>Never paid: the burn address, the pool and Pons contracts, the router itself, and the team and keeper wallets.</li>
+        <li>A share too small to send, or a wallet that refuses ETH, stays in the pool for the next round.</li>
+        <li>Rewards come from real trading fees, so they rise and fall with volume. No amount is promised.</li>
+      </ul>
+      <h3>Buyback and burn</h3>
+      <p>Every 10 minutes the burn pool buys $SELEN, on the Pons curve before graduation and in the Uniswap v4 pool after it, and sends every token bought to the dead address <code>0x…dEaD</code>, where nobody can move it. One buyback spends at most 1 ETH.</p>
+      <h3>What the router can and cannot do</h3>
+      <ul>
+        <li>The four parts are constants in the contract. Nobody can change them.</li>
+        <li>ETH in the holder and burn pools can only go to holders, or into a buy whose tokens are burned. Nobody can withdraw it, the admin included.</li>
+        <li>Anyone may call <code>harvest()</code>. A keeper triggers the buybacks and the payouts on the clock; it never holds the money.</li>
+        <li>Moving the Pons fee role to another address has to be announced on chain 7 days before it can happen.</li>
+      </ul>
+      <p>Every fee, burn and payout is on <a href="/transparency">the transparency page</a>, live, with its transaction, and each burn and payout is posted in the Telegram group. The router's code is <code>contracts/src/SelenFeeRouter.sol</code> in <a href="https://github.com/SelenSeal/selen">the repository</a>.</p>
+    </section>
+
     <section id="status">
-      <h2><small>13 · Current status</small>Where things stand</h2>
+      <h2><small>14 · Current status</small>Where things stand</h2>
       <ul>
         <li><b>Live:</b> private testnet, quantum addresses, explorer with in-browser verification, browser wallet, faucet, browser and CLI mining, peer sync.</li>
-        <li><b>Now:</b> $SELEN on Robinhood Chain.</li>
+        <li><b>At launch:</b> $SELEN on Robinhood Chain, with holder rewards and buyback and burn from the first trade (see <a href="#fees">fees</a>).</li>
         <li><b>Planned:</b> Perigee: hash-based spend proofs and full-chain anonymity, specified and reviewed in public.</li>
         <li><b>After review:</b> mainnet from a fresh genesis with Perigee active at block one.</li>
       </ul>

@@ -20,7 +20,9 @@ Contracts on Robinhood Chain (chain id 4663):
 
 Every claim, with a way to check it yourself: [selen.network/verify](https://selen.network/verify).
 
-Roadmap, no dates: more chains for Private Swap and the app (Base, Arbitrum, Elysium, Arc, Solana and more), sealed orders for the stock tokens on Robinhood Chain, sealed limit orders, holder perks, buyback and burn once SELEN earns fees, an outside audit of Private Swap and a bug bounty, then view keys, an SDK for agents that pay privately, Mainnet Beta (the bridge opens), Perigee (hash-based spend proofs) and mainnet. See [selen.network/#roadmap](https://selen.network/#roadmap).
+$SELEN fees: every trade pays 4%; Pons keeps 0.3% and the 3.7% creator fee goes to `SelenFeeRouter` (`contracts/src/SelenFeeRouter.sol`), which splits it in fixed parts of 37: holders 7 (paid in ETH every 30 minutes), burn 3 (buyback and burn every 10 minutes), marketing 20, dev team 7. Live at [selen.network/transparency](https://selen.network/transparency).
+
+Roadmap, no dates: more chains for Private Swap and the app (Base, Arbitrum, Elysium, Arc, Solana and more), sealed orders for the stock tokens on Robinhood Chain, sealed limit orders, holder perks, an outside audit of Private Swap and a bug bounty, then view keys, an SDK for agents that pay privately, Mainnet Beta (the bridge opens), Perigee (hash-based spend proofs) and mainnet. See [selen.network/#roadmap](https://selen.network/#roadmap).
 
 One Node.js program is the node, explorer, browser wallet, faucet, miner and the products above.
 

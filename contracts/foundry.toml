@@ -15,4 +15,4 @@ runs = 512
 depth = 80
 
 [rpc_endpoints]
-robinhood = "https://robinhood-rpc.publicnode.com"
+robinhood = "https://rpc.mainnet.chain.robinhood.com"
