@@ -4,7 +4,23 @@
 
 Private proof-of-work chain. Every transfer hides sender (ring of 16, MLSAG), receiver (one-time keys; ML-KEM-768 capsules on `selenq1` addresses) and amount (Pedersen commitments + 48-bit range proofs). Argon2id proof of work, no trusted setup, no block signers.
 
-One Node.js program is the node, explorer, browser wallet, faucet and miner.
+SELEN is the sealed layer for Robinhood Chain. Live at [selen.network](https://selen.network):
+
+| Product | What it does | Code |
+|---|---|---|
+| Think | Private AI chat, and an OpenAI-compatible API at `/v1`. Requests only go to zero-data-retention hosts; no chat text is kept. | `server/think.mjs` |
+| Pay | Sealed transfers on the SELEN testnet, checkable in the browser from the explorer. | `lib/`, `server/` |
+| Connect | A private gateway: call any HTTPS API without sending your IP, cookies or browser. Secrets are stored encrypted. | `server/gateway.mjs` |
+| Trade | Sealed swap orders on Robinhood Chain. ETH goes into the swap you sealed or back to you. | `contracts/src/SealedSwap.sol`, `server/trade.mjs` |
+
+Contracts on Robinhood Chain (chain id 4663):
+
+- `SealedSwap` [`0xb21D1E91f6dF12757241DA3a4f2C698879E77172`](https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=contract): source verified on Blockscout and Sourcify. Capped at 0.05 ETH per order until an outside audit. Internal review: [`contracts/audit/`](contracts/audit/SealedSwap-internal-review-2026-12-01.md).
+- `SelenBridge` [`0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515`](https://repo.sourcify.dev/4663/0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515): exact match on Sourcify, paused until Mainnet Beta.
+
+Every claim, with a way to check it yourself: [selen.network/verify](https://selen.network/verify).
+
+One Node.js program is the node, explorer, browser wallet, faucet, miner and the products above.
 
 ```
 npm install
@@ -19,9 +35,9 @@ node tools/miner.mjs --node <url> --address <selen address> --threads 4
 | `lib/tx.mjs` | wire format, canonical encoding, build + verify transfers, block headers |
 | `lib/chain.mjs` | SQLite chain state, consensus rules, LWMA difficulty, mempool, rollback |
 | `lib/params.mjs` | network profiles (testnet, beta), assets, emission, amount formatting |
-| `server/` | HTTP API, built-in miner, node wallets (faucet, bridge), bridge service, peer sync |
-| `contracts/` | `SelenBridge.sol` (Robinhood Chain side of the bridge) with Foundry tests |
-| `public/` | site: landing, explorer, wallet, mine, docs, whitepaper |
+| `server/` | HTTP API, built-in miner, node wallets (faucet, bridge), bridge service, peer sync, Think, Connect, the Trade relayer |
+| `contracts/` | `SealedSwap.sol` (Private Swap) and `SelenBridge.sol` (Robinhood Chain side of the bridge), Foundry tests, the internal review |
+| `public/` | site: landing, the app (`/dashboard`), explorer, wallet, mine, docs, whitepaper, verify |
 | `tools/` | `build.mjs` (browser bundle), `genesis.mjs` (multi-asset reserve), `miner.mjs`, tests below |
 
 ## Networks
@@ -60,7 +76,16 @@ Bridge environment: `BRIDGE_RPC`, `BRIDGE_CONTRACT`, `BRIDGE_START_BLOCK`, `BRID
 
 ## Tests
 
-`node --test test/*.test.mjs` (crypto, transfers, multi-asset rules) · `node tools/faucet-test.mjs` (end-to-end on a
+Private Swap, 27 tests (`foundry.toml` sets 5,000 fuzz runs and 512 invariant runs of depth 80):
+
+```
+(cd contracts && forge install foundry-rs/forge-std --no-git)                                    # once
+(cd contracts && forge test --match-contract SealedSwapFuzzTest)                                 # 17 property tests
+(cd contracts && forge test --match-contract SealedSwapInvariantTest)                            # 2 invariants
+(cd contracts && forge test --match-contract SealedSwapForkTest --fork-url robinhood)            # 8 on a fork, real Uniswap router
+```
+
+`npm test` (crypto, transfers, multi-asset rules) · `node tools/faucet-test.mjs` (end-to-end on a
 running node) · `node tools/ui-test.mjs` and `node tools/send-ui-test.mjs` (real browser) ·
 `node tools/beta-ui-test.mjs` (beta: faucet USDG, private USDG transfer, explorer verify) · `WORK=1 node tools/crawl.mjs`.
 
@@ -68,4 +93,4 @@ Environment: `NETWORK`, `PORT`, `DATA_DIR`, `PUBLIC=1` (hide `/_*` work pages), 
 `MINER_THREADS`, `MINER_DUTY`, `MINER_ADDRESS`, `FAUCET=0`, `FAUCET_SEED_FILE` (default `~/.config/selen/faucet.seed`),
 `PEER`.
 
-Testnet. tSELEN has no value. Unaudited. BSD-3-Clause, see `LICENSE`.
+Testnet. tSELEN has no value. No outside audit yet: see [selen.network/verify](https://selen.network/verify) for what has and has not been reviewed. BSD-3-Clause, see `LICENSE`.

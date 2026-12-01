@@ -8,7 +8,11 @@ optimizer = true
 optimizer_runs = 2000
 
 [fuzz]
+runs = 5000
+
+[invariant]
 runs = 512
+depth = 80
 
 [rpc_endpoints]
 robinhood = "https://robinhood-rpc.publicnode.com"

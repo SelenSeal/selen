@@ -485,9 +485,14 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
   const K = kit(THREE);
   const mouse = { x: 0, y: 0 };
   addEventListener("pointermove", (e) => { mouse.x = e.clientX / innerWidth - 0.5; mouse.y = e.clientY / innerHeight - 0.5; }, { passive: true });
-  function stage(canvas, fov, env = K.studio) {
-    const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-    r.setPixelRatio(Math.min(2, devicePixelRatio));
+  // aa: multisampling (only where edges show); maxDpr: pixel-ratio cap. Every layer starts not ready: its
+  // shaders compile in the background (compileAsync) and it draws only once they are done, so the page never
+  // freezes on load. On a device that cannot keep up, quality(k) lowers the pixel ratio of every layer.
+  const stages = [];
+  function stage(canvas, fov, env = K.studio, { aa = true, maxDpr = 2, minDpr = 1 } = {}) {
+    const r = new THREE.WebGLRenderer({ canvas, antialias: aa, alpha: true, powerPreference: "high-performance" });
+    const base = Math.min(maxDpr, devicePixelRatio);
+    r.setPixelRatio(base);
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 1.12;
     const scene = new THREE.Scene();
@@ -496,13 +501,34 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
     const fit = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     fit();
     addEventListener("resize", fit);
-    let vis = true;
+    let vis = false;
     new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(canvas);
-    return { r, scene, cam, fit, get vis() { return vis; } };
+    const st = {
+      r, scene, cam, fit, ready: false, get vis() { return vis; },
+      compile() { return r.compileAsync(scene, cam).catch(() => {}).then(() => { st.ready = true; }); },
+      quality(k) { const d = Math.max(Math.min(minDpr, base), base * k); if (Math.abs(d - r.getPixelRatio()) > 0.01) { r.setPixelRatio(d); fit(); } },
+    };
+    stages.push(st);
+    return st;
+  }
+  // the S on the dock layer covers a small part of a full-screen canvas: draw only its box on screen
+  const sBox = new THREE.Box3(), sV = new THREE.Vector3();
+  function scissorTo(st, obj, pad = 14) {
+    sBox.setFromObject(obj);
+    let x0 = 1, y0 = 1, x1 = -1, y1 = -1;
+    for (let i = 0; i < 8; i++) {
+      sV.set(i & 1 ? sBox.max.x : sBox.min.x, i & 2 ? sBox.max.y : sBox.min.y, i & 4 ? sBox.max.z : sBox.min.z).project(st.cam);
+      x0 = Math.min(x0, sV.x); x1 = Math.max(x1, sV.x); y0 = Math.min(y0, sV.y); y1 = Math.max(y1, sV.y);
+    }
+    const w = st.r.domElement.clientWidth, h = st.r.domElement.clientHeight;
+    const L = Math.max(0, ((x0 + 1) / 2) * w - pad), B = Math.max(0, ((y0 + 1) / 2) * h - pad);
+    const R = Math.min(w, ((x1 + 1) / 2) * w + pad), T = Math.min(h, ((y1 + 1) / 2) * h + pad);
+    st.r.setScissorTest(true);
+    st.r.setScissor(L, B, Math.max(1, R - L), Math.max(1, T - B));
   }
 
   // hero: the liquid pool. The S floats on its own layer above the whole page so it can fly into the nav
-  const A = stage($("#gl"), 32, () => null);
+  const A = stage($("#gl"), 32, () => null, { aa: false, maxDpr: 1.5, minDpr: 0.75 });
   A.cam.position.set(0, 0, 13);
   const pool = K.liquid(A.r);
   pool.mesh.position.z = -4;
@@ -512,17 +538,39 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
   D.cam.position.set(0, 0, 13);
   const s1 = K.mark();
   D.scene.add(s1);
+  // the dock layer is not full-screen: a square canvas travels with the S and shows the matching window of
+  // the full-screen view (setViewOffset), so the S looks exactly the same at a fraction of the pixels
+  const dockCv = $("#gl-dock"), sMesh = s1.children[0];
+  sMesh.geometry.computeBoundingSphere();
+  const sR = sMesh.geometry.boundingSphere.radius * sMesh.scale.x;
+  const TAN = Math.tan((D.cam.fov * Math.PI) / 360);
+  let dockSide = 0;
+  function sizeDock() {
+    const W = innerWidth, H = innerHeight, upp = (2 * 13 * TAN) / H;
+    const fitK = Math.min(1, (7.45 * (W / H) * 0.5) / 3.2);
+    dockSide = Math.min(Math.max(W, H), Math.ceil(((2 * sR * fitK) / upp) * 1.1 + 40));
+    dockCv.style.width = dockCv.style.height = dockSide + "px";
+    D.r.setSize(dockSide, dockSide, false);
+  }
+  sizeDock();
+  addEventListener("resize", sizeDock);
+  function placeDock(W, H, upp) {
+    const ox = Math.round(W / 2 + s1.position.x / upp - dockSide / 2), oy = Math.round(H / 2 - s1.position.y / upp - dockSide / 2);
+    dockCv.style.transform = `translate3d(${ox}px, ${oy}px, 0)`;
+    D.cam.setViewOffset(W, H, ox, oy, dockSide, dockSide);
+    vig.material.uniforms.uRect.value.set(ox / W, oy / H, dockSide / W, dockSide / H);
+  }
   // the hero vignette used to sit over the S: repeat it on this layer (it only darkens where the S is
   // drawn, alpha untouched) and let it go as the S leaves the hero
   const vig = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-    uniforms: { uK: { value: 1 } }, transparent: true, depthTest: false, depthWrite: false,
+    uniforms: { uK: { value: 1 }, uRect: { value: new THREE.Vector4(0, 0, 1, 1) } }, transparent: true, depthTest: false, depthWrite: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
     blendSrc: THREE.DstAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: "varying vec2 vU; void main(){ vU = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
-    fragmentShader: `uniform float uK; varying vec2 vU;
+    fragmentShader: `uniform float uK; uniform vec4 uRect; varying vec2 vU;
       void main(){
-        float y = 1.0 - vU.y;
-        float d = length(vec2((vU.x - 0.5) / 0.7, (y - 0.44) / 0.62));
+        float x = uRect.x + vU.x * uRect.z, y = uRect.y + (1.0 - vU.y) * uRect.w;
+        float d = length(vec2((x - 0.5) / 0.7, (y - 0.44) / 0.62));
         float a1 = 0.72 * clamp((d - 0.45) / 0.55, 0.0, 1.0);
         float a2 = y < 0.22 ? 0.55 * (1.0 - y / 0.22) : (y > 0.62 ? 0.92 * (y - 0.62) / 0.38 : 0.0);
         float a = (1.0 - (1.0 - a1) * (1.0 - a2)) * uK;
@@ -544,7 +592,8 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
   // chamber: the chrome S over a pedestal, glass bubbles orbiting it. 01 they fly in on two crossing
   // orbits (the capsule), 02 the orbits merge into one ring of sixteen and the real one turns green,
   // 03 the ring folds into the block, the real one stays lit and the rim glows
-  const L = stage($("#gl2"), 30);
+  function buildChamber() {
+  const L = stage($("#gl2"), 30, K.studio, { maxDpr: 1.5 });
   const world = new THREE.Group();
   L.scene.add(world);
   const bright = K.lightStudio(L.r);
@@ -616,7 +665,6 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
   world.add(beads);
   const orbA = new THREE.Group(), orbB = new THREE.Group();
   beads.add(orbA, orbB);
-  let introT = 0;
   const bubbleGeo = new THREE.SphereGeometry(0.3, 48, 32), beadGlass = glass(), realGlass = glass(), texs = {};
   const sprite = (map) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false })); sp.scale.setScalar(0.42); sp.renderOrder = 1; return sp; };
   const bubbles = Array.from({ length: 16 }, (_, i) => {
@@ -630,9 +678,13 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
     (i % 2 ? orbB : orbA).add(g);
     return { g, icon, lit, real };
   });
+  return { L, world, s2, beads, orbA, orbB, bubbles, realGlass, rim, wave, shadow, introT: 0 };
+  }
+  let CH = null;
 
   // close: a horizon of liquid metal with the S hovering above where the ripples start
-  const C = stage($("#gl3"), 34);
+  function buildSea() {
+  const C = stage($("#gl3"), 34, K.studio, { aa: false, maxDpr: 1.5, minDpr: 0.75 });
   C.cam.position.set(0, 1.2, 10);
   C.cam.lookAt(0, 1.05, -6);
   C.scene.fog = new THREE.Fog(0x040503, 14, 36);
@@ -648,6 +700,30 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
   s3.scale.setScalar(0.42);
   s3.position.set(0, 3.05, -8);
   C.scene.add(s3);
+  return { C, sea, s3 };
+  }
+  let SEA = null;
+
+  // boot: compile the hero in the background, show it, then build the lower scenes one idle moment at a time
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+  let logoR = null;
+  Promise.all([A.compile(), D.compile()]).then(() => {
+    document.body.classList.add("gl-on");
+    idle(() => { CH = buildChamber(); CH.L.compile().then(() => idle(() => { SEA = buildSea(); SEA.C.compile(); })); });
+  });
+  // adaptive quality: if frames stay slower than ~45 fps for a second and a half, lower the pixel ratio a step
+  const STEPS = [1, 0.85, 0.7, 0.55];
+  let qStep = 0, qSum = 0, qN = 0, qLast = 0, qHold = 0;
+  function adapt(now) {
+    const d = qLast ? now - qLast : 0;
+    qLast = now;
+    if (!d || d > 250 || document.hidden || now < qHold) return;            // tab switch / fresh compile: skip
+    qSum += d; qN++;
+    if (qSum < 1500) return;
+    const avg = qSum / qN;
+    qSum = qN = 0;
+    if (avg > 22 && qStep < STEPS.length - 1) { qStep++; stages.forEach((st) => st.quality(STEPS[qStep])); qHold = now + 1000; }
+  }
 
   const t0 = performance.now();
   (function loop(now) {
@@ -663,11 +739,11 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
       if (t - lastMove > 0.18) spin += (Math.round(spin / TAU) * TAU - spin) * (1 - Math.exp(-dt / 0.3));
       if (dockF >= 1) spin = spinV = 0;
     }
-    if (dockF < 1) {
+    if (dockF < 1 && D.ready) {
       // home: floating over the pool, leaning toward the pointer. nav: the logo slot, at the logo's size and angle
       const f = dockF, H = innerHeight, W = innerWidth, upp = (2 * 13 * Math.tan((D.cam.fov * Math.PI) / 360)) / H;
-      const fitK = Math.min(1, (7.45 * D.cam.aspect * 0.5) / 3.2);
-      const r = $("header.top .logo .mk-img")?.getBoundingClientRect();
+      const fitK = Math.min(1, (7.45 * (W / H) * 0.5) / 3.2);
+      const r = f > 0 ? (logoR = $("header.top .logo .mk-img")?.getBoundingClientRect()) : logoR;
       const nx = r ? (r.left + r.width / 2 - W / 2) * upp : -3, ny = r ? (H / 2 - (r.top + r.height / 2)) * upp : 3.4;
       const ns = r ? (LOGO.s * r.height * upp) / LOGO.frame : 0.05;
       const g = clamp(f / 0.9), ey = smooth(0, 0.92, g), ex = smooth(0.06, 1, g), er = smooth(0, 1, g); // lands at 0.9, then the flat logo fades in over it
@@ -682,15 +758,18 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
       qFace.setFromUnitVectors(zAx, toCam.set(-x, -y, 13).normalize());
       s1.quaternion.multiplyQuaternions(qPart.identity().slerp(qFace, er), qRot);
       vig.material.uniforms.uK.value = 1 - smooth(0, 0.3, f);
+      placeDock(W, H, upp);
+      scissorTo(D, s1);
       D.r.render(D.scene, D.cam);
     }
-    if (A.vis && sp < 1) {
+    if (A.ready && A.vis && sp < 1) {
       pool.u.uTime.value = t;
       pool.u.uC.value.set(s1.position.x * (17 / 13), s1.position.y * (17 / 13));
       pool.u.uAmp.value = 0.9 + 0.12 * Math.sin(t * 0.8);
       A.r.render(A.scene, A.cam);
     }
-    if (L.vis) {
+    if (CH && CH.L.ready && CH.L.vis) {
+      const { L, world, s2, beads, orbA, orbB, bubbles, realGlass, rim, wave, shadow } = CH;
       const p = lifeP, e1 = smooth(0.0, 0.26, p), e2 = smooth(0.36, 0.6, p), e3 = smooth(0.7, 0.94, p);
       const wide = L.cam.aspect > 1.15, dist = wide ? 12 : 15.5;
       const vh = 2 * dist * Math.tan((L.cam.fov * Math.PI) / 360), vw = vh * L.cam.aspect;
@@ -705,7 +784,7 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
       beads.scale.setScalar(wide ? 1 : 0.62);
       orbA.rotation.z = 0.62 * (1 - e2);
       orbB.rotation.z = -0.62 * (1 - e2);
-      introT += 1 / 60;
+      const introT = (CH.introT += 1 / 60);
       bubbles.forEach(({ g, icon, lit, real }, i) => {
         const a = (i / 16) * Math.PI * 2 + t * 0.3;
         const k = Math.max(smooth(i * 0.05, i * 0.05 + 0.9, introT), smooth(i * 0.035, i * 0.035 + 0.45, e1)) * (real ? 1 : 1 - e3);
@@ -723,7 +802,8 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
       shadow.scale.setScalar(1 - e3 * 0.12);
       L.r.render(L.scene, L.cam);
     }
-    if (C.vis) {
+    if (SEA && SEA.C.ready && SEA.C.vis) {
+      const { C, sea, s3 } = SEA;
       sea.u.uTime.value = t;
       const narrow = C.cam.aspect < 0.85;
       s3.scale.setScalar(narrow ? 0.3 : 0.42);
@@ -731,6 +811,7 @@ Promise.all([import("/vendor/three.js"), import("/js/smark.js")]).then(([THREE, 
       s3.position.y = (narrow ? 4.1 : 3.05) + Math.sin(t * 0.9) * 0.1;
       C.r.render(C.scene, C.cam);
     }
+    adapt(now);
     requestAnimationFrame(loop);
   })(t0);
 }).catch((e) => {

@@ -8,7 +8,7 @@ const d = `${homedir()}/.cache/puppeteer/chrome`;
 const exe = `${d}/${readdirSync(d).sort().pop()}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
 const st = await (await fetch(BASE + "/api/status")).json();
 const { recent } = await (await fetch(BASE + "/api/txs")).json();
-const PAGES = ["/", "/explorer", `/block/${st.height}`, "/block/0", `/tx/${recent[0]?.id}`, "/wallet", "/mine", "/docs", "/whitepaper", "/nope-404"];
+const PAGES = ["/", "/explorer", `/block/${st.height}`, "/block/0", `/tx/${recent[0]?.id}`, "/wallet", "/dashboard", "/mine", "/docs", "/whitepaper", "/nope-404"];
 if (process.env.WORK) PAGES.push("/_pilihan/", "/_fonts/", "/_concepts/", "/_ref/");
 const SIZES = [[1440, 900], [820, 1180], [390, 844]];
 const browser = await puppeteer.launch({ executablePath: exe, headless: true });

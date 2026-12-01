@@ -81,7 +81,7 @@ export function caChip() {
     : `<span class="ca" title="The token contract is published at launch"><span class="cap">$${t}</span><code>Contract announced at launch</code></span>`;
 }
 
-const NAV = [["/explorer", "Explorer"], ["/wallet", "Wallet"], ["/mine", "Mine"], ["/docs", "Docs"], ["/whitepaper", "Whitepaper"]];
+const NAV = [["/explorer", "Explorer"], ["/dashboard", "App"], ["/docs", "Docs"], ["/verify", "Verify"], ["/whitepaper", "Whitepaper"]];
 
 function header() {
   const here = location.pathname.replace(/\/$/, "") || "/";
@@ -93,7 +93,7 @@ function header() {
     <nav id="nav">${NAV.map(([h, t]) => `<a href="${h}" class="${on(h)}">${t}</a>`).join("")}</nav>
     ${S.github ? `<a class="pbtn xbtn" href="${esc(S.github)}" target="_blank" rel="noopener" aria-label="SELEN source on GitHub">${ICON.gh}</a>` : ""}
     ${S.x ? `<a class="pbtn xbtn" href="${esc(S.x)}" target="_blank" rel="noopener" aria-label="SELEN on X">${ICON.x}</a>` : ""}
-    <a class="pbtn go" href="/wallet">Open wallet</a>
+    <a class="pbtn go" href="/dashboard">Open app</a>
     <button class="pbtn burger" aria-label="Menu" aria-controls="nav">Menu</button>`;
   el.querySelector(".burger").onclick = () => el.classList.toggle("open");
 }
@@ -110,8 +110,8 @@ function footer() {
         <div class="fca">${caChip()}</div>
       </div>
       <div class="cols">
-        <div><h5>Network</h5><a href="/explorer">Explorer</a><a href="/wallet">Wallet</a><a href="/wallet#faucet">Faucet</a><a href="/mine">Mine</a></div>
-        <div><h5>Learn</h5><a href="/docs">Documentation</a><a href="/whitepaper">Whitepaper</a><a href="/#lifecycle">How a payment works</a></div>
+        <div><h5>Network</h5><a href="/explorer">Explorer</a><a href="/dashboard">SELEN App</a><a href="/wallet">Wallet</a><a href="/dashboard#/faucet">Test coins</a></div>
+        <div><h5>Learn</h5><a href="/docs">Documentation</a><a href="/verify">Verify</a><a href="/whitepaper">Whitepaper</a><a href="/#lifecycle">How a payment works</a></div>
         <div><h5>Project</h5><a href="/#roadmap">Roadmap</a><a href="/#faq">FAQ</a><a href="/docs#api">Node API</a></div>
         <div><h5>Elsewhere</h5>${S.x ? `<a href="${esc(S.x)}" target="_blank" rel="noopener">X</a>` : soon("X")}${S.github ? `<a href="${esc(S.github)}" target="_blank" rel="noopener">GitHub</a>` : soon("GitHub")}</div>
       </div>
@@ -134,6 +134,34 @@ addEventListener("scroll", () => document.body.classList.toggle("scrolled", scro
 header();
 footer();
 reveal();
+
+// ---------- eye button on every password field (wallet and dashboard build their forms on the fly) ----------
+const EYE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 8S4.2 3.5 8 3.5 14.2 8 14.2 8 11.8 12.5 8 12.5 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="2"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 3.7A6.6 6.6 0 0 1 8 3.5c3.8 0 6.2 4.5 6.2 4.5a11 11 0 0 1-1.7 2.2M4.2 5.1A10.8 10.8 0 0 0 1.8 8s2.4 4.5 6.2 4.5c1.2 0 2.2-.4 3.1-1M6.6 6.6a2 2 0 0 0 2.8 2.8M2.5 2.5l11 11"/></svg>';
+function eyeUp(inp) {
+  if (inp.dataset.eye) return;
+  inp.dataset.eye = "1";
+  const wrap = document.createElement("span");
+  wrap.className = "pw-eye";
+  inp.parentNode.insertBefore(wrap, inp);
+  wrap.append(inp);
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "eye-btn"; b.innerHTML = EYE; b.setAttribute("aria-label", "Show password"); b.title = "Show password";
+  b.onclick = () => {
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    b.innerHTML = show ? EYE_OFF : EYE;
+    b.title = show ? "Hide password" : "Show password"; b.setAttribute("aria-label", b.title);
+    b.classList.toggle("on", show);
+    inp.focus();
+  };
+  wrap.append(b);
+}
+if (document.querySelector("#app, #root")) {
+  const scan = () => document.querySelectorAll("input[type=password]:not([data-eye])").forEach(eyeUp);
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+  scan();
+}
 
 // ---------- live chain feed (SSE with polling fallback) ----------
 const subs = new Set();

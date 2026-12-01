@@ -15,6 +15,9 @@ import { powHash } from "./server/pow.mjs";
 import { startMiner } from "./server/miner.mjs";
 import { NodeWallet, loadSeed } from "./server/wallet.mjs";
 import { createApi } from "./server/api.mjs";
+import { createThink } from "./server/think.mjs";
+import { createGateway } from "./server/gateway.mjs";
+import { createTrade } from "./server/trade.mjs";
 import { startSync } from "./server/sync.mjs";
 import { startBridge } from "./server/bridge.mjs";
 import { siteConfig } from "./server/config.mjs";
@@ -46,6 +49,9 @@ if (minerOn) {
 }
 if (PEER) peer = startSync(chain, PEER, { log });
 const api = createApi({ chain, miner, faucet, peer, trustProxy: process.env.TRUST_PROXY === "1", isPublic: PUBLIC, log });
+const think = createThink({ dataDir: process.env.DATA_DIR || join(HERE, PARAMS.profile === "testnet" ? "data" : `data-${PARAMS.profile}`), log });
+const gateway = createGateway({ dataDir: process.env.DATA_DIR || join(HERE, PARAMS.profile === "testnet" ? "data" : `data-${PARAMS.profile}`), log });
+const trade = createTrade({ log });
 // BRIDGE=1 (multi-asset networks): the Robinhood Chain bridge, see server/bridge.mjs
 let bridge = null;
 if (process.env.BRIDGE === "1") {
@@ -69,7 +75,8 @@ const TYPES = {
 };
 const ROUTES = {
   "/": "/index.html", "/explorer": "/explorer.html", "/wallet": "/wallet.html", "/mine": "/mine.html",
-  "/docs": "/docs.html", "/whitepaper": "/whitepaper.html", "/faucet": "/wallet.html", "/bridge": "/bridge.html",
+  "/docs": "/docs.html", "/verify": "/verify.html", "/whitepaper": "/whitepaper.html", "/faucet": "/wallet.html", "/bridge": "/bridge.html",
+  "/dashboard": "/dashboard.html",
 };
 
 function csp(path, data) {
@@ -84,7 +91,7 @@ function csp(path, data) {
 }
 const headers = (type, path, data) => ({
   "content-type": type,
-  "cache-control": /\.(html|js|mjs|css|json)$/.test(path) ? "no-cache" : "public, max-age=3600",
+  "cache-control": /\.html$/.test(path) ? "no-cache, no-transform" : /\.(js|mjs|css|json)$/.test(path) ? "no-cache" : "public, max-age=3600",
   "x-content-type-options": "nosniff", "referrer-policy": "strict-origin-when-cross-origin",
   ...(PUBLIC ? { "x-frame-options": "DENY" } : {}),
   "content-security-policy": csp(path, data),
@@ -107,6 +114,9 @@ async function sendFile(req, res, file, path) {
 async function serve(req, res) {
   const url = new URL(req.url, "http://x");
   if (bridge && (await bridge.handle(req, res, url))) return;
+  if (await think(req, res, url)) return;
+  if (await gateway(req, res, url)) return;
+  if (await trade(req, res, url)) return;
   if (await api(req, res, url)) return;
   let path;
   try { path = decodeURIComponent(url.pathname); } catch { res.writeHead(400).end("Bad request"); return; }

@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verify · SELEN</title>
+<meta name="description" content="Every claim SELEN makes, next to the place you can check it yourself: live chain numbers, verified contracts, open code, the internal review and what has not been audited yet.">
+<meta name="theme-color" content="#050705">
+<meta property="og:title" content="Verify SELEN · proofs, not promises"><meta property="og:description" content="Every claim, next to the place you can check it yourself.">
+<meta property="og:image" content="https://selen.network/img/calm/hero2.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon-32.png?v=6" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.png?v=6" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/calm.css?v=3">
+<link rel="stylesheet" href="/css/verify.css?v=1">
+<script src="/config.js"></script>
+</head>
+<body class="calm">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="SELEN home"><img src="/img/mark.webp" width="30" height="30" alt=""><span>Selen</span></a>
+    <nav class="links" aria-label="Main">
+      <div class="dd"><button class="dd-btn" aria-expanded="false">Products<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+        <div class="dd-menu">
+          <a href="/dashboard#/think"><b>Private AI</b><span>Chat with open models, nothing kept</span></a>
+          <a href="/#pay"><b>Private Payments</b><span>Sealed transfers, live on the testnet</span></a>
+          <a href="/dashboard#/connect"><b>Private Gateway</b><span>Reach any API without your name</span></a>
+          <a href="/dashboard#/trade"><b>Private Swap</b><span>Sealed orders on Robinhood Chain</span></a>
+        </div></div>
+      <div class="dd"><button class="dd-btn" aria-expanded="false">App<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+        <div class="dd-menu">
+          <a href="/dashboard"><b>SELEN App</b><span>Balance, sealed transfers and your profile</span></a>
+          <a href="/explorer"><b>Explorer</b><span>Every block, and a check for every transfer</span></a>
+          <a href="/docs#api"><b>Node API</b><span>Blocks, transfers and proofs in plain JSON</span></a>
+        </div></div>
+      <a href="/docs">Docs</a>
+      <a href="/verify" aria-current="page">Verify</a>
+      <a href="/explorer">Status</a>
+      <a href="/#token">$SELEN</a>
+    </nav>
+    <div class="nav-r">
+      <a class="circ" id="gh" href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener" aria-label="SELEN on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg></a>
+      <a class="circ" id="xl" href="https://x.com/Selenseal" target="_blank" rel="noopener" aria-label="SELEN on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9 6-6.9Zm-1.3 19.4h2L6.5 3.3H4.3l13.3 17.3Z"/></svg></a>
+      <a class="circ" id="tgl" href="https://t.me/SelenSeal" target="_blank" rel="noopener" aria-label="SELEN on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 3.6 18.6 19.4c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13 1.1 11.5c-1.1-.3-1.1-1.1.2-1.6l19.1-7.4c.9-.3 1.7.2 1.5 1.1Z"/></svg></a>
+      <a class="pill dark" href="/dashboard">Open app</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- head -->
+<section class="vf-head">
+  <div class="vf-head-media" aria-hidden="true"><img src="/img/calm/hero2.jpg" alt=""></div>
+  <div class="vf-head-shade" aria-hidden="true"></div>
+  <div class="wrap vf-head-in">
+    <span class="vf-kicker"><i class="vf-dot" id="lv-dot"></i><span id="lv-age">Reading the chain…</span></span>
+    <h1>Don't trust it.<br>Check it.</h1>
+    <p class="vf-lede">Every claim SELEN makes, next to the place you can check it yourself. The numbers on this page are read live from the SELEN node and from the contracts on Robinhood Chain while you have it open.</p>
+    <div class="vf-jump"><a href="#live">Live now</a><a href="#claims">The claims</a><a href="#review">The review</a><a href="#run">Run it yourself</a></div>
+  </div>
+</section>
+
+<!-- live -->
+<section class="sec vf-sec" id="live">
+  <div class="wrap">
+    <div class="sec-head"><h2>Live, right now.</h2><p>Read from the node and from Robinhood Chain as this page loads, then again every 20 seconds.</p></div>
+    <div class="vf-live">
+      <a class="vf-tile" href="/explorer">
+        <span class="vf-tile-t">SELEN testnet</span>
+        <b id="lv-height">…</b>
+        <span id="lv-chain">Waiting for the node</span>
+        <em>Open the explorer</em>
+      </a>
+      <a class="vf-tile" href="https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=read_contract" target="_blank" rel="noopener">
+        <span class="vf-tile-t">Private Swap contract</span>
+        <b id="lv-swap">…</b>
+        <span id="lv-swap-sub">Reading the contract</span>
+        <em>Read it on Blockscout</em>
+      </a>
+      <a class="vf-tile" href="/dashboard#/think">
+        <span class="vf-tile-t">Think · private AI</span>
+        <b id="lv-think">…</b>
+        <span id="lv-think-sub">Asking the node</span>
+        <em>Open Think</em>
+      </a>
+      <a class="vf-tile" id="lv-token-link" href="https://x.com/Selenseal" target="_blank" rel="noopener">
+        <span class="vf-tile-t">$SELEN contract</span>
+        <b id="lv-token">Not yet</b>
+        <span id="lv-token-sub">Announced at launch in the group and on X. Any address before that is fake.</span>
+        <em id="lv-token-go">Follow on X</em>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- claims -->
+<section class="sec vf-sec vf-claims" id="claims">
+  <div class="wrap">
+    <div class="sec-head"><h2>The claims, and how to check them.</h2><p>Ten things we say about SELEN. Each one comes with a way to see it for yourself, without asking us.</p></div>
+    <ol class="vf-list">
+      <li class="vf-proof">
+        <span class="vf-n">01</span>
+        <div class="vf-body">
+          <h3>Receivers are sealed, amounts are hidden, and senders sign inside a ring of 16.</h3>
+          <p>Open any transfer on the explorer and press Verify. Your browser re-runs the ring signature, the range proofs and the balance check by itself; it takes nothing from our server on trust.</p>
+          <div class="vf-go"><a class="link" href="/tx/bb1d1953d43b98fcc4151625dea96d0579b8e8c0faf442292db72a5b55101b59">Verify a transfer</a><a class="link" href="/explorer">Pick any transfer</a></div>
+        </div>
+        <span class="vf-chip">in your browser</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">02</span>
+        <div class="vf-body">
+          <h3>The network runs the parameters we publish.</h3>
+          <p>These values come straight from the node right now. They are the same ones every node checks every block against.</p>
+          <div class="vf-kv" id="pv-params"><span>Receivers</span><code>…</code><span>Senders</span><code>…</code><span>Proof of work</span><code>…</code><span>Trusted setup</span><code>…</code><span>Block time</span><code>…</code></div>
+          <div class="vf-go"><a class="link" href="/api/status" target="_blank" rel="noopener">See the raw JSON</a></div>
+        </div>
+        <span class="vf-chip live">live</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">03</span>
+        <div class="vf-body">
+          <h3>The code is open.</h3>
+          <p>The chain, the wallet, the explorer, Think, Connect, Trade and both contracts are in one public repository under the BSD-3 license. Clone it and run the tests in the last section.</p>
+          <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">github.com/SelenSeal/selen</a></div>
+        </div>
+        <span class="vf-chip">open code</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">04</span>
+        <div class="vf-body">
+          <h3>The Private Swap contract runs the source we published.</h3>
+          <p>Blockscout shows a full match and Sourcify an exact match for the contract at <button class="vf-addr" data-copy="0xb21D1E91f6dF12757241DA3a4f2C698879E77172" title="Copy the address">0xb21D…7172</button>. Its runtime code hashes to <code class="vf-hash">0x4a1dfb54…41c4fc</code>.</p>
+          <div class="vf-go"><a class="link" href="https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=contract" target="_blank" rel="noopener">Blockscout</a><a class="link" href="https://repo.sourcify.dev/4663/0xb21D1E91f6dF12757241DA3a4f2C698879E77172" target="_blank" rel="noopener">Sourcify</a><a class="link" href="https://github.com/SelenSeal/selen/blob/main/contracts/src/SealedSwap.sol" target="_blank" rel="noopener">The source</a></div>
+        </div>
+        <span class="vf-chip">verified source</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">05</span>
+        <div class="vf-body">
+          <h3>Your ETH can only go two ways.</h3>
+          <p>Into the swap you sealed, at no less than the minimum you set, or back to you. You can refund an open order at any time; once it expires anyone can trigger the refund, and the ETH still goes to you. Two invariants held over 81,920 random calls: the contract always holds exactly the ETH of its open orders, and no order closes twice.</p>
+          <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen/blob/main/contracts/src/SealedSwap.sol" target="_blank" rel="noopener">Read place, fill and refund</a></div>
+        </div>
+        <span class="vf-chip">tested</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">06</span>
+        <div class="vf-body">
+          <h3>Orders are capped at 0.05 ETH until an outside audit.</h3>
+          <p id="pv-cap">Reading the cap from the contract…</p>
+          <div class="vf-go"><a class="link" href="https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=read_contract" target="_blank" rel="noopener">Read cap() yourself</a></div>
+        </div>
+        <span class="vf-chip live">live</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">07</span>
+        <div class="vf-body">
+          <h3>The bridge is paused until Mainnet Beta.</h3>
+          <p>The bridge contract at <button class="vf-addr" data-copy="0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515" title="Copy the address">0x7Fb1…0515</button> is an exact match on Sourcify, and its <code>paused()</code> switch is on. It opens with Mainnet Beta.</p>
+          <div class="vf-go"><a class="link" href="https://robinhoodchain.blockscout.com/address/0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515?tab=read_contract" target="_blank" rel="noopener">Read paused() yourself</a><a class="link" href="https://repo.sourcify.dev/4663/0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515" target="_blank" rel="noopener">Sourcify</a></div>
+        </div>
+        <span class="vf-chip">verified source</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">08</span>
+        <div class="vf-body">
+          <h3>Think keeps nothing.</h3>
+          <p>Every request goes out with zero data retention required and data collection denied. A model without such a host fails instead of quietly falling back. We keep no chat text, and your history stays in your browser.</p>
+          <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen/blob/main/server/think.mjs#L75" target="_blank" rel="noopener">See the line that enforces it</a></div>
+        </div>
+        <span class="vf-chip">open code</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">09</span>
+        <div class="vf-body">
+          <h3>Connect hides who is calling.</h3>
+          <p>The service on the other end sees SELEN's server and a user agent of <code>SELEN-Gateway/1</code>: never your IP, cookies or browser. Your secret key is stored encrypted and only added on the way out. Try it: point a route at <code>httpbin.org/headers</code> and look at what arrives.</p>
+          <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen/blob/main/server/gateway.mjs#L119" target="_blank" rel="noopener">See the code</a><a class="link" href="/dashboard#/connect">Open Connect</a></div>
+        </div>
+        <span class="vf-chip">try it</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">10</span>
+        <div class="vf-body">
+          <h3>There is one $SELEN contract.</h3>
+          <p id="pv-ca">It is announced at launch in the Telegram group and on X, and shown here, in the group pin and by <code>/ca</code> in the bot. Any address posted before that is fake.</p>
+          <div class="vf-go" id="pv-ca-go"><a class="link" href="https://x.com/Selenseal" target="_blank" rel="noopener">x.com/Selenseal</a><a class="link" href="https://t.me/SelenSeal" target="_blank" rel="noopener">t.me/SelenSeal</a></div>
+        </div>
+        <span class="vf-chip">official</span>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- review -->
+<section class="sec vf-sec" id="review">
+  <div class="wrap">
+    <div class="sec-head"><h2>What was reviewed, and what was not.</h2><p>An honest line between what has been checked and what still has to be.</p></div>
+    <div class="vf-review">
+      <article class="vf-card">
+        <span class="vf-card-t">Reviewed · 1 December 2026</span>
+        <h3>Private Swap, internal review</h3>
+        <p>A line-by-line review, static analysis and 27 tests, all passing:</p>
+        <ul class="vf-ul">
+          <li><b>8</b> on a fork of Robinhood Chain, against the real Uniswap router and the WETH/USDG pool</li>
+          <li><b>17</b> property tests, 9 of them fuzz tests with 5,000 random runs each</li>
+          <li><b>2</b> invariants, each over 40,960 random place, fill, refund and time-skip calls</li>
+        </ul>
+        <div class="vf-sev"><span><b>0</b>critical</span><span><b>0</b>high</span><span><b>0</b>medium</span><span><b>2</b>low</span><span><b>4</b>info</span></div>
+        <p class="vf-small">The two low notes: a wallet that refuses ETH cannot be refunded, and the relayer decides when to fill, inside the price you sealed. Both are written up with the reasoning.</p>
+        <a class="link" href="https://github.com/SelenSeal/selen/blob/main/contracts/audit/SealedSwap-internal-review-2026-12-01.md" target="_blank" rel="noopener">Read the full review</a>
+      </article>
+      <article class="vf-card vf-not">
+        <span class="vf-card-t">Not yet</span>
+        <h3>What still has to happen</h3>
+        <ul class="vf-ul">
+          <li>No outside audit yet. That is why Private Swap orders are capped at 0.05 ETH until one is done.</li>
+          <li>The SELEN chain code is new and has not had an outside audit. One comes before mainnet.</li>
+          <li>Senders: the ring of 16 still rests on elliptic curves, so a future quantum computer could point out the real sender. Receivers and amounts stay sealed. Perigee, the planned upgrade, moves spend proofs to hash-based proofs.</li>
+          <li>Private Swap trusts the relayer on timing. It can never change your token, your minimum or your payout address, and it can never keep the ETH.</li>
+          <li>Testnet coins have no value.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- run it -->
+<section class="sec vf-sec" id="run">
+  <div class="wrap">
+    <div class="sec-head"><h2>Run it yourself.</h2><p>Node 22 or newer and Foundry are all you need. The numbers you get should match the ones on this page.</p></div>
+    <div class="vf-term">
+      <div class="vf-term-bar"><span>terminal</span><button class="vf-copy" id="copy-run" type="button">Copy</button></div>
+<pre id="run-cmds"><code><i># get the code</i>
+git clone https://github.com/SelenSeal/selen && cd selen
+
+<i># the chain: 11 tests</i>
+npm ci && npm test
+
+<i># the Private Swap contract: 27 tests</i>
+cd contracts && forge install --no-git foundry-rs/forge-std
+forge test --match-contract SealedSwapFuzzTest
+forge test --match-contract SealedSwapInvariantTest
+forge test --match-contract SealedSwapForkTest --fork-url robinhood</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- found something -->
+<section class="vf-end">
+  <div class="wrap vf-end-in">
+    <div>
+      <h2>Found something?</h2>
+      <p>Write <code>/bug</code> and one sentence in a private chat with <a class="link" href="https://t.me/SelenSeal_bot" target="_blank" rel="noopener">@SelenSeal_bot</a>; it reaches only the team. For anything public, open an issue on GitHub.</p>
+    </div>
+    <div class="vf-end-cta"><a class="pill dark lg" href="https://t.me/SelenSeal_bot" target="_blank" rel="noopener">Tell the team</a><a class="pill lg" href="https://github.com/SelenSeal/selen/issues" target="_blank" rel="noopener">Open an issue</a></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div class="f-brand"><a class="brand" href="/"><img src="/img/mark.webp" width="30" height="30" alt=""><span>Selen</span></a><p>The sealed layer for Robinhood Chain.</p></div>
+    <div class="f-col"><h4>Products</h4><a href="/dashboard#/think">Private AI</a><a href="/#pay">Private Payments</a><a href="/dashboard#/connect">Private Gateway</a><a href="/dashboard#/trade">Private Swap</a><a href="/dashboard">SELEN App</a></div>
+    <div class="f-col"><h4>Developers</h4><a href="/docs">Docs</a><a href="/docs#api">Node API</a><a href="/verify">Verify</a><a href="/explorer">Status</a><a href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="f-col"><h4>Project</h4><a href="/whitepaper">Whitepaper</a><a href="/#token">$SELEN</a><a href="https://x.com/Selenseal" target="_blank" rel="noopener">X</a><a href="https://t.me/SelenSeal" target="_blank" rel="noopener">Telegram</a></div>
+  </div>
+  <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>Testnet coins have no value.</span></div>
+</footer>
+
+<script type="module" src="/js/verify.js?v=1"></script>
+</body>
+</html>

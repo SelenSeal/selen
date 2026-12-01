@@ -1,199 +1,228 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SELEN · sealed now, sealed after Q-day</title>
-<meta name="description" content="SELEN is a private proof-of-work chain. Every transfer hides sender, receiver and amount, and receivers are sealed with ML-KEM-768 so the record stays closed after Q-day.">
-<meta property="og:title" content="SELEN · sealed now, sealed after Q-day">
-<meta property="og:description" content="A private proof-of-work chain. Ring of 16, one-time keys, hidden amounts, ML-KEM-768 quantum addresses.">
-<meta name="theme-color" content="#040503">
-<link rel="icon" href="/favicon-32.png?v=5" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.png?v=5" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
-<link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/landing.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SELEN · The sealed layer for Robinhood Chain</title>
+<meta name="description" content="Think, pay, connect and trade without being watched. SELEN seals receivers and amounts with lattices, so what you do stays yours, today and after Q-day.">
+<meta name="theme-color" content="#050705">
+<meta property="og:title" content="SELEN · The sealed layer for Robinhood Chain"><meta property="og:description" content="Think, pay, connect and trade without being watched.">
+<meta property="og:image" content="https://selen.network/img/calm/hero2.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon-32.png?v=6" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.png?v=6" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
+<link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/calm/hero2.jpg" as="image">
+<link rel="stylesheet" href="/css/calm.css?v=3">
 <script src="/config.js"></script>
 </head>
-<body class="has-ann landing">
-<header class="top"></header>
-<div class="ann"><b>Testnet</b><span>SELEN testnet is running: every transfer private, quantum receivers sealed with ML-KEM-768.</span><a href="/whitepaper">Read the paper</a></div>
-<div class="prog" aria-hidden="true"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="25" fill="none" stroke="currentColor" stroke-opacity=".25"/><circle id="pc" cx="27" cy="27" r="25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="157.1" stroke-dashoffset="157.1"/></svg><span id="pt">0%</span></div>
-<canvas id="gl-dock" aria-hidden="true"></canvas>
+<body class="calm">
+<a class="skip" href="#main">Skip to content</a>
 
-<div class="stage">
-  <section id="hero">
-    <canvas id="gl" aria-hidden="true"></canvas>
-    <div class="hvig" aria-hidden="true"></div>
-    <div class="hfoot"><h1>Sealed now. <b>Sealed after Q-day.</b></h1><div class="row"><a class="b l" href="/wallet">Open Wallet</a><a class="b" href="/docs">Documentation</a></div></div>
-    <div class="cue"><i></i>Scroll to explore</div>
-  </section>
-
-  <!-- the seal: quantum rain breaks on a lattice dome, every real block sends a wave over it -->
-  <section class="seal" id="seal">
-    <canvas class="shield" id="shield" aria-hidden="true"></canvas>
-    <div class="seal-pill" id="seal-pill">
-      <span class="sp-brand"><img src="/img/mark.webp" width="30" height="30" alt="">selen</span>
-      <b>Sealed after Q-day</b>
-      <code>ML-KEM-768 · FIPS 203</code>
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="/" aria-label="SELEN home"><img src="/img/mark.webp" width="30" height="30" alt=""><span>Selen</span></a>
+    <nav class="links" aria-label="Main">
+      <div class="dd"><button class="dd-btn" aria-expanded="false">Products<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+        <div class="dd-menu">
+          <a href="/dashboard#/think"><b>Private AI</b><span>Chat with open models, nothing kept</span></a>
+          <a href="#pay"><b>Private Payments</b><span>Sealed transfers, live on the testnet</span></a>
+          <a href="/dashboard#/connect"><b>Private Gateway</b><span>Reach any API without your name</span></a>
+          <a href="/dashboard#/trade"><b>Private Swap</b><span>Sealed orders on Robinhood Chain</span></a>
+        </div></div>
+      <div class="dd"><button class="dd-btn" aria-expanded="false">App<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 4l2.5 2.5L7.5 4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
+        <div class="dd-menu">
+          <a href="/dashboard"><b>SELEN App</b><span>Balance, sealed transfers and your profile</span></a>
+          <a href="/explorer"><b>Explorer</b><span>Every block, and a check for every transfer</span></a>
+          <a href="/docs#api"><b>Node API</b><span>Blocks, transfers and proofs in plain JSON</span></a>
+        </div></div>
+      <a href="/docs">Docs</a>
+      <a href="/verify">Verify</a>
+      <a href="/explorer">Status</a>
+      <a href="#token">$SELEN</a>
+    </nav>
+    <div class="nav-r">
+      <a class="circ" id="gh" href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener" aria-label="SELEN on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2Z"/></svg></a>
+      <a class="circ" id="xl" href="https://x.com/Selenseal" target="_blank" rel="noopener" aria-label="SELEN on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.9 1.2h3.7l-8 9.2 9.4 12.4h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L.1 1.2h7.6l5.2 6.9 6-6.9Zm-1.3 19.4h2L6.5 3.3H4.3l13.3 17.3Z"/></svg></a>
+      <a class="circ" id="tgl" href="https://t.me/SelenSeal" target="_blank" rel="noopener" aria-label="SELEN on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.9 3.6 18.6 19.4c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6 13 1.1 11.5c-1.1-.3-1.1-1.1.2-1.6l19.1-7.4c.9-.3 1.7.2 1.5 1.1Z"/></svg></a>
+      <a class="pill dark" href="/dashboard">Open app</a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
     </div>
-    <p class="seal-live"><i></i><span id="seal-live">connecting to node</span></p>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- hero -->
+<section class="open film-shot">
+  <div class="film-media"><div class="frame"><img src="/img/calm/hero2.jpg" alt="" fetchpriority="high"><video muted playsinline preload="none" data-film="hero2" data-loop></video></div></div>
+  <div class="open-shade"></div>
+  <div class="wrap open-inner">
+    <div class="open-copy">
+      <span class="open-chain"><img src="/img/mark.webp" width="18" height="18" alt="">Built for Robinhood Chain</span>
+      <h1>The sealed layer<br>for Robinhood Chain.</h1>
+      <p class="open-lede">Think, pay, connect and trade without being watched. SELEN seals who you pay and how much with lattice cryptography, so it stays yours today and after Q-day.</p>
+      <div class="open-cta"><a class="pill dark lg" href="/dashboard">Open app</a><a class="pill lg" href="/dashboard#/send">Send a private payment</a><a class="link" href="/docs">Read the docs</a></div>
+    </div>
+    <div class="open-index">
+      <a href="#think"><i>01</i><b>Think</b><span>Private AI</span></a>
+      <a href="#pay"><i>02</i><b>Pay</b><span>Private Payments</span></a>
+      <a href="#connect"><i>03</i><b>Connect</b><span>Private Gateway</span></a>
+      <a href="#trade"><i>04</i><b>Trade</b><span>Private Swap</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- why -->
+<section class="sec watch" id="why">
+  <div class="wrap watch-in">
+    <div class="watch-copy">
+      <h2>Robinhood Chain is public. Anyone can watch your wallet.</h2>
+      <p>Every balance, every payment and every trade on a public chain can be read by anyone, forever. SELEN seals them with math you can check, not with a promise.</p>
+    </div>
+    <div class="watch-table">
+      <div class="wt-row wt-head"><span>Who can see it</span><span>A public chain</span><span>SELEN</span></div>
+      <div class="wt-row"><b>Your balance</b><span>Anyone with your address</span><em>Only you, from your own keys</em></div>
+      <div class="wt-row"><b>Who you paid</b><span>Printed on every transfer</span><em>Sealed in an ML-KEM-768 capsule</em></div>
+      <div class="wt-row"><b>How much</b><span>Public to anyone</span><em>Hidden in a commitment, with a range proof</em></div>
+      <div class="wt-row"><b>Who sent it</b><span>Signed in the open</span><em>One of 16 in a ring signature<sup>*</sup></em></div>
+      <div class="wt-row"><b>Your proof</b><span>Trust the explorer</span><em>Check each transfer in your browser</em></div>
+      <p class="wt-note"><sup>*</sup> The ring still rests on elliptic curves today, so a future quantum computer could point out the real sender. Receivers and amounts stay sealed. Perigee, the planned upgrade, moves spend proofs to hash-based proofs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- four chapters: each one holds while the next slides over it -->
+<div class="chapters">
+  <section class="chapter film-shot" id="think">
+    <div class="film-media"><div class="frame"><img src="/img/calm/think2.jpg" alt="" loading="lazy"><video muted playsinline preload="none" data-film="think2" data-loop></video></div></div>
+    <div class="chapter-shade"></div>
+    <div class="wrap chapter-inner"><div class="chapter-copy">
+      <span class="chapter-tag"><span>01</span>Private AI</span>
+      <h2>It thinks in private.</h2>
+      <p>Chat with open models without an account. Nothing you ask is kept on our side, and requests only go to model hosts that keep no data.</p>
+      <div class="code"><span class="code-t">What every answer is held to</span>
+        <div class="code-r"><span>model hosts</span><code class="g">zero data retention only</code></div>
+        <div class="code-r"><span>your prompts</span><code>never stored on SELEN</code></div>
+        <div class="code-r"><span>history</span><code>stays on your device</code></div>
+        <div class="code-r"><span>api</span><code>OpenAI-compatible at selen.network/v1</code></div></div>
+      <a class="link" href="/dashboard#/think">Open SELEN Chat</a>
+    </div></div>
+  </section>
+  <section class="chapter film-shot" id="pay">
+    <div class="film-media"><div class="frame"><img src="/img/calm/pay.jpg" alt="" loading="lazy"><video muted playsinline preload="none" data-film="pay" data-loop></video></div></div>
+    <div class="chapter-shade"></div>
+    <div class="wrap chapter-inner"><div class="chapter-copy">
+      <span class="chapter-tag"><span>02</span>Private Payments <em>Testnet</em></span>
+      <h2>It pays without giving a name.</h2>
+      <p>Every SELEN transfer signs inside a ring of 16, hides its amount and seals the receiver in a lattice capsule. The network checks it without learning any of it.</p>
+      <div class="code"><span class="code-t">What every transfer carries</span>
+        <div class="code-r"><span>ring</span><code>16 outputs, one of them real</code></div>
+        <div class="code-r"><span>amount</span><code>commitment + 48-bit range proof</code></div>
+        <div class="code-r"><span>receiver</span><code class="g">ML-KEM-768 capsule, 1,088 bytes</code></div></div>
+      <p class="chapter-note">Live on the SELEN testnet with free test coins. The bridge for $SELEN opens with mainnet beta.</p>
+      <a class="link" href="/dashboard#/send">Send a private payment</a>
+    </div></div>
+  </section>
+  <section class="chapter film-shot" id="connect">
+    <div class="film-media"><div class="frame"><img src="/img/calm/connect.jpg" alt="" loading="lazy"><video muted playsinline preload="none" data-film="connect" data-loop></video></div></div>
+    <div class="chapter-shade"></div>
+    <div class="wrap chapter-inner"><div class="chapter-copy">
+      <span class="chapter-tag"><span>03</span>Private Gateway</span>
+      <h2>It connects to anything, unseen.</h2>
+      <p>Put any API behind SELEN. Your identity is dropped on the way out, your keys stay sealed, and the answer comes back to you alone.</p>
+      <div class="code"><span class="code-t">What the service on the other end sees</span>
+        <div class="code-r"><span>you send</span><code>your IP, browser, cookies, request</code></div>
+        <div class="code-r"><span>it sees</span><code class="g">SELEN's server and your request</code></div>
+        <div class="code-r"><span>your key</span><code>sealed on SELEN, added on the way out</code></div></div>
+      <a class="link" href="/dashboard#/connect">Open Connect</a>
+    </div></div>
+  </section>
+  <section class="chapter film-shot" id="trade">
+    <div class="film-media"><div class="frame"><img src="/img/calm/trade.jpg" alt="" loading="lazy"><video muted playsinline preload="none" data-film="trade" data-loop></video></div></div>
+    <div class="chapter-shade"></div>
+    <div class="wrap chapter-inner"><div class="chapter-copy">
+      <span class="chapter-tag"><span>04</span>Private Swap <em>Beta</em></span>
+      <h2>It trades with nothing to front-run.</h2>
+      <p>Your order reaches the chain only as ETH and a seal until it fills. Your ETH can go two ways: into the swap you sealed, or back to you.</p>
+      <div class="code"><span class="code-t">What the chain sees while it waits</span>
+        <div class="code-r"><span>public</span><code>an amount of ETH and a hash</code></div>
+        <div class="code-r"><span>sealed</span><code class="g">token, your minimum, payout address</code></div></div>
+      <p class="chapter-note">ETH to USDG and ORBIO through Uniswap on Robinhood Chain. <a href="https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=contract" target="_blank" rel="noopener">Source verified</a> on the Robinhood Chain explorer and reviewed in house with 27 tests. Until an outside audit, orders are capped at 0.05 ETH.</p>
+      <a class="link" href="/dashboard#/trade">Open Trade</a>
+    </div></div>
   </section>
 </div>
 
-<!-- why: lights up word by word as it is read -->
-<section class="why" id="why">
-  <div class="wrap why-grid">
-    <p class="why-a" data-words>A ledger is a copy that never goes away. Every node keeps one, and so can anyone else.</p>
-    <div class="why-b">
-      <p data-words>Archive the transfers today, wait for a quantum computer that runs Shor's algorithm, and the elliptic-curve keys that hid receivers and amounts in older private coins stop hiding anything that was ever written down.</p>
-      <p data-words>SELEN seals receivers and amounts with lattices from the very first block, so every archived copy stays a copy of nothing.</p>
-    </div>
-  </div>
-  <div class="why-cta"><a class="b l glow" href="/wallet">Send a private payment</a><span class="cap">private by default · sealed after Q-day</span></div>
-</section>
-
-<!-- lifecycle: a bright chamber, the S over a pedestal, told while scrolling -->
-<section class="life" id="lifecycle">
-  <div class="chamber" id="chamber">
-    <div class="ch-pin">
-      <canvas id="gl2" aria-hidden="true"></canvas><img class="ch-fallback" src="/img/mark-512.webp" alt="" width="260" height="260">
-      <div class="ch-text">
-      <span class="ch-cap">lifecycle of a payment</span>
-      <h2>How a payment <em>disappears</em> into SELEN</h2>
-      <div class="ch-steps">
-        <div class="cs on" data-i="0"><i class="cs-bar"></i><span class="n">01 · wallet</span><h3>Encapsulate</h3><p>The wallet runs ML-KEM-768 against the receiver's key and turns the shared secret into a one-time address.</p></div>
-        <div class="cs" data-i="1"><i class="cs-bar"></i><span class="n">02 · wallet</span><h3>Commit and sign</h3><p>The amount becomes a commitment with a 48-bit range proof, and the wallet signs inside a ring of sixteen.</p></div>
-        <div class="cs" data-i="2"><i class="cs-bar"></i><span class="n">03 · network</span><h3>Seal and find</h3><p>Miners fold it into a block. The receiver tries every new capsule, and exactly one of them opens.</p></div>
-      </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- node: two cryptexes. The miner keeps guessing; each real block locks it onto that block's hash,
-     the hash crosses over and the node rolls to the same combination to verify it -->
-<section class="node" id="node">
+<!-- two ways in -->
+<section class="sec start" id="start">
   <div class="wrap">
-    <div class="hd"><h2>Every node is <em>a judge</em></h2><p>Nobody signs a block, so there is no validator key to steal. Proof of work orders the chain, and every node re-checks every ring, range proof and key image on its own.</p></div>
-    <div class="vault" id="vault">
-      <span class="vx-beam" aria-hidden="true"><i></i></span>
-      <div class="vx" id="vx-miner">
-        <div class="vx-body" aria-hidden="true"><span class="vx-cap l"></span><div class="vx-rings"></div><span class="vx-cap r"></span><span class="vx-shade"></span><span class="vx-win"></span></div>
-        <div class="vx-read"><span class="vx-st"><i></i><em>guessing</em></span><code>········</code></div>
-        <div class="vx-tx">
-          <h3>Miner</h3>
-          <p>Mine in the browser at /mine or with the command-line miner. Argon2id fills two mebibytes per try, so an ordinary CPU stays in the race, and every reward lands at your own private address.</p>
-          <span class="vx-stat"><i></i>network hashrate <b id="net-hr">—</b></span>
-        </div>
-      </div>
-      <div class="vx" id="vx-node">
-        <div class="vx-body" aria-hidden="true"><span class="vx-cap l"></span><div class="vx-rings"></div><span class="vx-cap r"></span><span class="vx-shade"></span><span class="vx-win"></span></div>
-        <div class="vx-read"><span class="vx-st"><i></i><em>waiting for the node</em></span><code>········</code></div>
-        <div class="vx-tx">
-          <h3>Full node</h3>
-          <p>Node, explorer, wallet and miner are one open-source Node.js program. Clone it, run npm start, and you hold and verify the whole chain yourself.</p>
-          <span class="vx-stat"><i></i>blocks verified <b data-stat="height">—</b></span>
-        </div>
-      </div>
+    <div class="sec-head"><h2>Two ways in.</h2><p>Use it yourself, or point your code at it. Neither one asks for an email.</p></div>
+    <div class="start-grid">
+      <article class="start-card">
+        <span class="start-tag">For you</span>
+        <h3>SELEN App</h3>
+        <p>Private AI chat and sealed payments in one app. Connect the wallet you already use, or make one in a minute; nothing asks for an email.</p>
+        <div class="start-cta"><a class="pill dark lg" href="/dashboard">Open app</a></div>
+        <div class="start-shot"><img src="/img/calm/dashboard.webp" alt="The SELEN app" loading="lazy"></div>
+      </article>
+      <article class="start-card">
+        <span class="start-tag">For what you're building</span>
+        <h3>One line changes</h3>
+        <p>SELEN Think speaks the OpenAI API, so your SDK and streaming keep working. Seven open models, served only by hosts that keep no data.</p>
+        <div class="diff"><span><i>-</i> base_url="https://api.openai.com/v1"</span><span class="g"><i>+</i> base_url="https://selen.network/v1"</span></div>
+        <div class="start-cta"><a class="pill dark lg" href="/dashboard#/think">Get an API key</a><a class="link" href="/docs#api">Read the docs</a></div>
+      </article>
     </div>
-    <div class="vx-cta"><a class="b l glow" id="mine-btn" href="/mine">Start mining SELEN</a><span class="cap">each lock is a real block from the running testnet</span></div>
   </div>
 </section>
 
-<!-- hidden: a drifting rail of lenses -->
-<section class="hid" id="hidden">
-  <div class="wrap hd"><h2>Seven locks on <em>every transfer</em></h2><p>Each field is sealed by its own piece of mathematics, and none of them needs a trusted setup. Drag the rail to look closer.</p></div>
-  <div class="lens-rail" id="lens-rail"><div class="lens-track" id="lens-track"></div></div>
-</section>
-
-<!-- live numbers -->
-<section class="live" id="live">
+<!-- live blocks -->
+<section class="sec catalog" id="blocks">
   <div class="wrap">
-    <div class="hd"><h2>Straight from the <em>running chain</em></h2><p>Read from this node's API and refreshed the moment each block lands. Nothing here is typed in by hand.</p></div>
-    <div class="meter">
-      <div class="m-top"><span class="cap"><i class="dot-live"></i><span id="live-status">connecting</span></span><span class="cap" id="live-tip"></span></div>
-      <div class="m-stats">
-        <div><b data-count="height">—</b><span>block height</span></div>
-        <div><b data-count="avg">—</b><span>average block</span></div>
-        <div><b data-count="outputs">—</b><span>private outputs</span></div>
-        <div><b data-count="quantum">—</b><span>quantum outputs</span></div>
-      </div>
-      <div class="pulse" id="pulse-box"><canvas id="pulse" aria-label="Seconds between recent blocks"></canvas><div class="pulse-tip" id="pulse-tip"></div></div>
-      <div class="pulse-ax"><span id="px-from"></span><span class="cap">seconds between blocks · <i class="tgt"></i> target 30 s</span><span id="px-to"></span></div>
-      <div class="m-mini">
-        <div><span>transfers</span><b data-stat="transfers">—</b></div>
-        <div><span>key images</span><b data-stat="keyImages">—</b></div>
-        <div><span>difficulty</span><b data-stat="difficulty">—</b></div>
-        <div><span>hashrate</span><b data-stat="hashrate">—</b></div>
-        <div><span>trusted setups</span><b>0</b></div>
-      </div>
+    <div class="sec-head"><h2>Sealed, block by block.</h2><p><span id="bk-count">The latest blocks</span>, read live from the node. Amounts and receivers stay sealed inside every one.</p></div>
+    <div class="bk-grid" id="bk-grid"></div>
+    <a class="link" href="/explorer">Open the explorer</a>
+  </div>
+</section>
+
+<!-- token -->
+<section class="sec holders" id="token">
+  <div class="wrap holders-in">
+    <div class="holders-copy">
+      <h2>Hold $SELEN, carry it to mainnet.</h2>
+      <p>$SELEN is the Robinhood Chain token that funds the sealed layer. The bridge is built to carry it into the sealed chain.</p>
+      <a class="link" href="/whitepaper">Read the whitepaper</a>
+      <span class="ca" id="ca"><b>$SELEN CA</b><code>Announced at launch</code></span>
+    </div>
+    <div class="holders-list">
+      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c3-8 7-12 14-14-1 6-5 11-12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19l6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b>Robinhood Chain</b><span>$SELEN, our home chain</span></div>
+      <div class="hl-row"><span class="hl-ic"><img src="/img/mark.webp" alt=""></span><b>SELEN testnet</b><span>sealed transfers · live</span></div>
+      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Bridge</b><span>$SELEN into the sealed chain · beta</span></div>
+      <div class="hl-row"><span class="hl-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 4v9l-7 4-7-4v-9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b>Mainnet</b><span>a fresh genesis · after review</span></div>
     </div>
   </div>
 </section>
 
-<!-- compare -->
-<section class="cmp" id="compare">
-  <div class="wrap">
-    <div class="hd"><h2>What survives a <em>copied ledger?</em></h2><p>Three private designs, judged on the one question that matters once a chain has been archived: does what was recorded stay private after Q-day?</p></div>
-    <div class="mx-wrap"><div class="mx">
-      <div class="k hd2"></div><div class="me hd2"><img src="/img/mark.webp" width="26" height="26" alt=""><b>SELEN</b><span>selenq1 addresses</span></div><div class="o hd2"><b>Zcash</b><span>shielded pools</span></div><div class="o hd2"><b>Monero</b><span>default</span></div>
-      <div class="k">Receivers + amounts after Q-day</div><div class="me"><i class="ok-i"></i>Sealed</div><div class="o"><i class="no-i"></i>At risk*</div><div class="o"><i class="no-i"></i>At risk*</div>
-      <div class="k">Privacy</div><div class="me">Mandatory on every transfer</div><div class="o">Optional shielded pools</div><div class="o">Mandatory</div>
-      <div class="k">Finding payments</div><div class="me">ML-KEM-768, lattices</div><div class="o">Elliptic-curve Diffie–Hellman</div><div class="o">Elliptic-curve Diffie–Hellman</div>
-      <div class="k">Spend proofs rely on</div><div class="me">Ring of 16 today, hash-based at Perigee</div><div class="o">Halo 2 over elliptic curves</div><div class="o">Discrete log, ring of 16</div>
-      <div class="k last">Trusted setup</div><div class="me last">None</div><div class="o last">None for Orchard</div><div class="o last">None</div>
-    </div></div>
-    <p class="foot-note">* A quantum adversary who knows an address can derive its viewing key from the public key, then sweep an archived chain for every payment made to it.</p>
-  </div>
+<!-- closing -->
+<section class="closing-shot film-shot">
+  <div class="film-media"><div class="frame"><img src="/img/calm/close.jpg" alt="" loading="lazy"><video muted playsinline preload="none" data-film="close" data-loop></video></div></div>
+  <div class="closing-shade"></div>
+  <div class="wrap closing-inner"><div class="closing-copy">
+    <h2>Keep what you do<br>to yourself.</h2>
+    <a class="pill dark lg" href="/dashboard">Open app</a>
+  </div></div>
 </section>
 
-<!-- roadmap -->
-<section class="road" id="roadmap">
-  <div class="wrap">
-    <div class="hd"><h2>From testnet <em>to Perigee</em></h2><p>Three phases are running today. The next two move spend proofs off elliptic curves and start a fresh main chain.</p></div>
-    <div class="rail" id="rail">
-      <div class="rail-line"><i></i></div>
-      <div class="rp live"><span class="rp-dot"></span><div class="ph"><span>phase 1</span><span class="tag q">live</span></div><strong>Private testnet</strong><p>Ring signatures, one-time outputs, range proofs, ML-KEM quantum addresses, explorer, browser wallet and faucet.</p></div>
-      <div class="rp now"><span class="rp-dot"></span><div class="ph"><span>phase 2</span><span class="tag q">now</span></div><strong>$SELEN</strong><p>The token launches on Robinhood Chain and funds the road to mainnet.</p></div>
-      <div class="rp live"><span class="rp-dot"></span><div class="ph"><span>phase 3</span><span class="tag q">live</span></div><strong>Open mining</strong><p>Anyone mines from the browser or the CLI miner, with rewards paid to their own private address.</p></div>
-      <div class="rp"><span class="rp-dot"></span><div class="ph"><span>phase 4</span><span class="tag">planned</span></div><strong>Perigee</strong><p>Hash-based spend proofs and full-chain anonymity, specified, tested and reviewed in public.</p></div>
-      <div class="rp"><span class="rp-dot"></span><div class="ph"><span>phase 5</span><span class="tag">after review</span></div><strong>Mainnet</strong><p>A fresh genesis with Perigee active from the very first block.</p></div>
-    </div>
-  </div>
-</section>
+</main>
 
-<!-- faq -->
-<section class="faq" id="faq">
-  <div class="wrap faq-in">
-    <div class="hd"><h2>Asked often. <em>Answered plainly.</em></h2></div>
-    <div class="qa">
-      <details open><summary>Is the testnet really private?<i></i></summary><p>Yes. Every transfer on the running testnet uses a real ring of sixteen, real one-time keys and real commitments with range proofs, and payments to <code>selenq1</code> addresses carry real ML-KEM-768 capsules. The explorer has no sender, receiver or amount to show you. Each transaction page has a button that re-runs the ring signatures, range proofs and balance check inside your own browser.</p></details>
-      <details><summary>What exactly is quantum-proof?<i></i></summary><p>The part that would leak backwards in time: who received what. Older private chains find receivers with elliptic-curve Diffie–Hellman, which Shor's algorithm breaks. SELEN quantum addresses carry an ML-KEM-768 public key, the lattice KEM NIST standardised as FIPS 203. A fresh secret is encapsulated for each payment and the 1,088-byte capsule travels with the output. Only the receiver can open it, quantum computer or not.</p></details>
-      <details><summary>Why still use ring signatures?<i></i></summary><p>They are fast, thoroughly studied, and no machine that breaks them exists today. If one appears, the most it can learn from a recorded ring is which of the sixteen members was really spent, not who received the money or how much. Receivers and amounts are what leak forever, so those are sealed first. Perigee replaces the ring with hash-based spend proofs.</p></details>
-      <details><summary>Where are my keys?<i></i></summary><p>Only in your browser. The wallet creates a 32-byte seed on your device, shows it as 24 words, encrypts it with your password and derives the spend key, view key and ML-KEM key from it. The node never sees any of them. Write the 24 words down: they are the only way back in.</p></details>
-      <details><summary>How do I mine?<i></i></summary><p>Open <a href="/mine">/mine</a>, paste a SELEN address or use your wallet's, and press start. Your browser computes Argon2id proof of work in background threads, and every block you find pays its reward to that address as a private output. For more hashrate, run the command-line miner against this node or your own.</p></details>
-      <details><summary>What is the difference between tSELEN and $SELEN?<i></i></summary><p>tSELEN is the testnet coin from the faucet and from mining. It has no value and will not carry over. $SELEN is the Robinhood Chain token that funds development and carries the project to mainnet.</p></details>
-      <details><summary>Can I run my own node?<i></i></summary><p>Yes. Node, explorer and wallet are a single open-source Node.js program. Run <code>npm install</code> and <code>npm start</code>, and set <code>PEER=</code> to a public node to download and re-verify the entire chain yourself.</p></details>
-      <details><summary>When is mainnet?<i></i></summary><p>After Perigee is written up, tested and reviewed in public. Mainnet starts from a new genesis with Perigee switched on at block one.</p></details>
-    </div>
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div class="f-brand"><a class="brand" href="/"><img src="/img/mark.webp" width="30" height="30" alt=""><span>Selen</span></a><p>The sealed layer for Robinhood Chain.</p></div>
+    <div class="f-col"><h4>Products</h4><a href="/dashboard#/think">Private AI</a><a href="#pay">Private Payments</a><a href="/dashboard#/connect">Private Gateway</a><a href="/dashboard#/trade">Private Swap</a><a href="/dashboard">SELEN App</a></div>
+    <div class="f-col"><h4>Developers</h4><a href="/docs">Docs</a><a href="/docs#api">Node API</a><a href="/verify">Verify</a><a href="/explorer">Status</a><a href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">GitHub</a></div>
+    <div class="f-col"><h4>Project</h4><a href="/whitepaper">Whitepaper</a><a href="#token">$SELEN</a><a href="https://x.com/Selenseal" target="_blank" rel="noopener">X</a><a href="https://t.me/SelenSeal" target="_blank" rel="noopener">Telegram</a></div>
   </div>
-</section>
+  <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>Testnet coins have no value.</span></div>
+</footer>
 
-<!-- start -->
-<!-- close · liquid metal horizon -->
-<section class="close" id="start">
-  <canvas id="gl3" aria-hidden="true"></canvas>
-  <div class="close-vig" aria-hidden="true"></div>
-  <div class="close-in wrap">
-    <span class="cap">start here</span>
-    <h2>Send something that<br><em>tells the chain nothing.</em></h2>
-    <p>Create a wallet in your browser, take tSELEN from the faucet and watch a payment cross the chain without leaving a name, a destination or a number behind.</p>
-    <div class="row"><a class="b l" href="/wallet">Open Wallet</a><a class="b" href="/explorer">Open Explorer</a><a class="b" href="/mine">Start mining</a></div>
-    <div class="close-ca"><span id="close-ca"></span></div>
-  </div>
-</section>
-
-<footer class="foot"></footer>
-<script type="module" src="/js/landing.js"></script>
+<script type="module" src="/js/calm.js?v=2"></script>
 </body>
 </html>

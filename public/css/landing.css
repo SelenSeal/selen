@@ -34,7 +34,11 @@ section { position: relative; }
 .hd p { max-width: 600px; margin: 20px auto 0; color: var(--fog); font: 300 17px/1.6 var(--display); }
 
 /* ---------- the hero S docks into the nav: the nav logo waits for it, scrolling up sends it home ---------- */
-#gl-dock { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 31; pointer-events: none; opacity: calc(1 - var(--di, 0)); }
+/* a square that travels with the S (sized and moved from landing.js) */
+#gl-dock { position: fixed; left: 0; top: 0; width: 100vmax; height: 100vmax; z-index: 31; pointer-events: none; opacity: calc(1 - var(--di, 0)); will-change: transform; }
+/* the 3D layers draw once their shaders are compiled, then ease in (no loader: the page is usable meanwhile) */
+body.gl-on #gl, body.gl-on #gl-dock { animation: glIn .7s ease-out backwards; }
+@keyframes glIn { from { opacity: 0; } }
 body:has(header.top.open) #gl-dock { z-index: 29; }
 body.dock header.top .logo { max-width: calc(var(--dk, 0) * 140px); margin-right: calc((var(--dk, 0) - 1) * 30px); overflow: hidden; }
 body.dock header.top.docked .logo { max-width: none; overflow: visible; }

@@ -101,6 +101,13 @@ body.scrolled .ann { opacity: 0; transform: translate(-50%, -20px); pointer-even
 .input, textarea.input, select.input { width: 100%; height: 48px; padding: 0 16px; background: rgba(4, 5, 3, .7); border: 1px solid var(--line2); color: var(--ice); font: 400 13px/1.4 var(--mono); outline: none; transition: border-color .2s, box-shadow .2s; border-radius: 14px; }
 textarea.input { height: auto; min-height: 96px; padding: 13px 16px; resize: vertical; }
 .input:focus { border-color: var(--hi); box-shadow: 0 0 0 4px rgba(118, 185, 0, .14); }
+.pw-eye { position: relative; display: block; width: 100%; min-width: 0; }
+.pw-eye .input { padding-right: 52px; }
+.eye-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: grid; place-items: center; border: 0; border-radius: 11px; background: none; color: var(--fog); cursor: pointer; transition: color .2s, background .2s; }
+.eye-btn:hover { color: var(--ice); background: rgba(228, 236, 217, .07); }
+.eye-btn.on { color: var(--q); }
+.eye-btn svg { width: 18px; height: 18px; }
+.pw-row .pw-eye { flex: 1; }
 .note { font: 400 12px/1.6 var(--mono); color: var(--fog); }
 .note.err { color: var(--bad); } .note.ok { color: var(--ok); }
 
