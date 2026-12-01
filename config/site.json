@@ -9,5 +9,7 @@
   "x": "https://x.com/Selenseal",
   "github": "https://github.com/SelenSeal/selen",
   "buyUrl": "https://ponsfamily.com/launchpad/{ca}",
-  "chartUrl": "https://dexscreener.com/robinhood/{ca}"
+  "chartUrl": "https://dexscreener.com/robinhood/{ca}",
+  "feeRouter": "0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349",
+  "feeRouterBlock": 127335942
 }

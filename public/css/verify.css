@@ -58,6 +58,7 @@
 
 /* ---------- review ---------- */
 .vf-review { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.vf-review .vf-not { grid-column: 1 / -1; }
 .vf-card { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 34px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--card); min-width: 0; }
 .vf-card-t { font: 400 12.5px/1 var(--mono); color: var(--mint); }
 .vf-not .vf-card-t { color: #e2b04a; }

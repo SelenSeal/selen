@@ -16,6 +16,7 @@ SELEN is the sealed layer for Robinhood Chain. Live at [selen.network](https://s
 Contracts on Robinhood Chain (chain id 4663):
 
 - `SealedSwap` [`0xb21D1E91f6dF12757241DA3a4f2C698879E77172`](https://robinhoodchain.blockscout.com/address/0xb21D1E91f6dF12757241DA3a4f2C698879E77172?tab=contract): source verified on Blockscout and Sourcify. Capped at 0.05 ETH per order until an outside audit. Internal review: [`contracts/audit/`](contracts/audit/SealedSwap-internal-review-2026-12-01.md).
+- `SelenFeeRouter` [`0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349`](https://robinhoodchain.blockscout.com/address/0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349?tab=contract): the $SELEN creator fee recipient (holders, buyback and burn, marketing, dev team). Source verified on Blockscout and Sourcify. Internal review: [`contracts/audit/`](contracts/audit/SelenFeeRouter-internal-review-2026-12-01.md).
 - `SelenBridge` [`0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515`](https://repo.sourcify.dev/4663/0x7Fb1acBF8E9D023C346f207aed8BfeFd70e10515): exact match on Sourcify, paused until Mainnet Beta.
 
 Every claim, with a way to check it yourself: [selen.network/verify](https://selen.network/verify).
@@ -40,7 +41,7 @@ node tools/miner.mjs --node <url> --address <selen address> --threads 4
 | `lib/chain.mjs` | SQLite chain state, consensus rules, LWMA difficulty, mempool, rollback |
 | `lib/params.mjs` | network profiles (testnet, beta), assets, emission, amount formatting |
 | `server/` | HTTP API, built-in miner, node wallets (faucet, bridge), bridge service, peer sync, Think, Connect, the Trade relayer |
-| `contracts/` | `SealedSwap.sol` (Private Swap) and `SelenBridge.sol` (Robinhood Chain side of the bridge), Foundry tests, the internal review |
+| `contracts/` | `SealedSwap.sol` (Private Swap), `SelenFeeRouter.sol` ($SELEN fees) and `SelenBridge.sol` (Robinhood Chain side of the bridge), Foundry tests, the internal review |
 | `public/` | site: landing, the app (`/dashboard`), explorer, wallet, mine, docs, whitepaper, verify |
 | `tools/` | `build.mjs` (browser bundle), `genesis.mjs` (multi-asset reserve), `miner.mjs`, tests below |
 
@@ -87,6 +88,8 @@ Private Swap, 27 tests (`foundry.toml` sets 5,000 fuzz runs and 512 invariant ru
 (cd contracts && forge test --match-contract SealedSwapFuzzTest)                                 # 17 property tests
 (cd contracts && forge test --match-contract SealedSwapInvariantTest)                            # 2 invariants
 (cd contracts && forge test --match-contract SealedSwapForkTest --fork-url robinhood)            # 8 on a fork, real Uniswap router
+(cd contracts && forge test --match-contract SelenFeeRouterTest)                                 # 23 unit and fuzz tests
+(cd contracts && forge test --match-contract SelenFeeRouterForkTest --fork-url robinhood)        # 2 on a fork, real Pons and Uniswap v4
 ```
 
 `npm test` (crypto, transfers, multi-asset rules) · `node tools/faucet-test.mjs` (end-to-end on a

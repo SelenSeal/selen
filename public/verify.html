@@ -10,7 +10,7 @@
 <link rel="icon" href="/favicon-32.png?v=6" type="image/png" sizes="32x32"><link rel="icon" href="/favicon.png?v=6" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6">
 <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/calm.css?v=4">
-<link rel="stylesheet" href="/css/verify.css?v=1">
+<link rel="stylesheet" href="/css/verify.css?v=2">
 <script src="/config.js"></script>
 </head>
 <body class="calm">
@@ -123,7 +123,7 @@
         <span class="vf-n">03</span>
         <div class="vf-body">
           <h3>The code is open.</h3>
-          <p>The chain, the wallet, the explorer, Think, Connect, Trade and both contracts are in one public repository under the BSD-3 license. Clone it and run the tests in the last section.</p>
+          <p>The chain, the wallet, the explorer, Think, Connect, Trade and every contract are in one public repository under the BSD-3 license. Clone it and run the tests in the last section.</p>
           <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen" target="_blank" rel="noopener">github.com/SelenSeal/selen</a></div>
         </div>
         <span class="vf-chip">open code</span>
@@ -167,6 +167,15 @@
       <li class="vf-proof">
         <span class="vf-n">08</span>
         <div class="vf-body">
+          <h3>The fee router runs the source we published.</h3>
+          <p>Every $SELEN creator fee goes to the SELEN Fee Router at <button class="vf-addr" data-copy="0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349" title="Copy the address">0x4b44…1349</button>. Blockscout shows a full match and Sourcify an exact match, and its runtime code hashes to <code class="vf-hash">0x9042ea1b…eba382</code>. The four parts, 7, 3, 20 and 7 of 37, are constants in that code, and nobody can withdraw the holder or burn pools, the admin included.</p>
+          <div class="vf-go"><a class="link" href="https://robinhoodchain.blockscout.com/address/0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349?tab=contract" target="_blank" rel="noopener">Blockscout</a><a class="link" href="https://repo.sourcify.dev/4663/0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349" target="_blank" rel="noopener">Sourcify</a><a class="link" href="https://github.com/SelenSeal/selen/blob/main/contracts/src/SelenFeeRouter.sol" target="_blank" rel="noopener">The source</a><a class="link" href="/transparency">Every fee, live</a></div>
+        </div>
+        <span class="vf-chip">verified source</span>
+      </li>
+      <li class="vf-proof">
+        <span class="vf-n">09</span>
+        <div class="vf-body">
           <h3>Think keeps nothing.</h3>
           <p>Every request goes out with zero data retention required and data collection denied. A model without such a host fails instead of quietly falling back. We keep no chat text, and your history stays in your browser.</p>
           <div class="vf-go"><a class="link" href="https://github.com/SelenSeal/selen/blob/main/server/think.mjs#L75" target="_blank" rel="noopener">See the line that enforces it</a></div>
@@ -174,7 +183,7 @@
         <span class="vf-chip">open code</span>
       </li>
       <li class="vf-proof">
-        <span class="vf-n">09</span>
+        <span class="vf-n">10</span>
         <div class="vf-body">
           <h3>Connect hides who is calling.</h3>
           <p>The service on the other end sees SELEN's server and a user agent of <code>SELEN-Gateway/1</code>: never your IP, cookies or browser. Your secret key is stored encrypted and only added on the way out. Try it: point a route at <code>httpbin.org/headers</code> and look at what arrives.</p>
@@ -183,7 +192,7 @@
         <span class="vf-chip">try it</span>
       </li>
       <li class="vf-proof">
-        <span class="vf-n">10</span>
+        <span class="vf-n">11</span>
         <div class="vf-body">
           <h3>There is one $SELEN contract.</h3>
           <p id="pv-ca">It is announced at launch in the Telegram group and on X, and shown here, in the group pin and by <code>/ca</code> in the bot. Any address posted before that is fake.</p>
@@ -213,11 +222,25 @@
         <p class="vf-small">The two low notes: a wallet that refuses ETH cannot be refunded, and the relayer decides when to fill, inside the price you sealed. Both are written up with the reasoning.</p>
         <a class="link" href="https://github.com/SelenSeal/selen/blob/main/contracts/audit/SealedSwap-internal-review-2026-12-01.md" target="_blank" rel="noopener">Read the full review</a>
       </article>
+      <article class="vf-card">
+        <span class="vf-card-t">Reviewed · 1 December 2026</span>
+        <h3>Fee Router, internal review</h3>
+        <p>A line-by-line review, static analysis, 25 tests and a run of the real keeper, all passing:</p>
+        <ul class="vf-ul">
+          <li><b>23</b> unit tests, 2 of them fuzz tests with 5,000 random runs each</li>
+          <li><b>2</b> on a fork of Robinhood Chain, against the real Pons curve and escrow and the real Uniswap v4 pool</li>
+          <li><b>1</b> end-to-end run of the real keeper on a fork: burn, holder payout and both group posts</li>
+        </ul>
+        <div class="vf-sev"><span><b>0</b>critical</span><span><b>0</b>high</span><span><b>0</b>medium</span><span><b>3</b>low</span><span><b>6</b>info</span></div>
+        <p class="vf-small">The three low notes: the keeper picks each payout list and the buyback minimum, inside rules the contract enforces, and the admin can change the team and keeper wallets but never the parts or the pools.</p>
+        <a class="link" href="https://github.com/SelenSeal/selen/blob/main/contracts/audit/SelenFeeRouter-internal-review-2026-12-01.md" target="_blank" rel="noopener">Read the full review</a>
+      </article>
       <article class="vf-card vf-not">
         <span class="vf-card-t">Not yet</span>
         <h3>What still has to happen</h3>
         <ul class="vf-ul">
           <li>No outside audit yet. That is why Private Swap orders are capped at 0.05 ETH until one is done.</li>
+          <li>No outside audit of the Fee Router yet. It holds no team money: its pools can only reach holders or the burn.</li>
           <li>The SELEN chain code is new and has not had an outside audit. One comes before mainnet.</li>
           <li>Senders: the ring of 16 still rests on elliptic curves, so a future quantum computer could point out the real sender. Receivers and amounts stay sealed. Perigee, the planned upgrade, moves spend proofs to hash-based proofs.</li>
           <li>Private Swap trusts the relayer on timing. It can never change your token, your minimum or your payout address, and it can never keep the ETH.</li>
@@ -244,7 +267,11 @@ npm ci && npm test
 cd contracts && forge install --no-git foundry-rs/forge-std
 forge test --match-contract SealedSwapFuzzTest
 forge test --match-contract SealedSwapInvariantTest
-forge test --match-contract SealedSwapForkTest --fork-url robinhood</code></pre>
+forge test --match-contract SealedSwapForkTest --fork-url robinhood
+
+<i># the Fee Router: 25 tests</i>
+forge test --match-contract SelenFeeRouterTest
+forge test --match-contract SelenFeeRouterForkTest --fork-url robinhood</code></pre>
     </div>
   </div>
 </section>
