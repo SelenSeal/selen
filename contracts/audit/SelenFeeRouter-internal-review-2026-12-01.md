@@ -17,7 +17,7 @@ Every $SELEN trade on Pons pays 4%. Pons keeps 0.3% and credits the creator 3.7%
 2. `buyback(amount, minTokensOut)`, keeper only, spends up to 1 ETH of the burn pool on $SELEN: on the Pons curve before graduation, through the Uniswap v4 PoolManager (with the Pons hook) after it. Every token bought goes straight to `0x…dEaD`.
 3. `distribute(holders, minBalance, budget)`, keeper only, pays `budget` from the holder pool to a sorted list of holders, pro rata to the $SELEN each holds at that moment. A holder below `minBalance`, an excluded wallet or a wallet that refuses ETH gets nothing, and its share stays in the pool.
 
-The off-chain keeper (part of the SELEN bot service, which is not published) runs both on the clock: buyback every 10 minutes, holder payouts every 30 minutes to wallets worth $25 or more at that check and the previous one.
+The off-chain keeper (part of the SELEN bot service, which is not published) runs both on the clock: buyback checks every 10 minutes, holder payout checks every 30 minutes to wallets worth $25 or more at that check and the previous one. A buyback or payout goes out only when its gas is at most 5% of the amount; the keeper's gas is paid by the team, never from the pools. Until then the pool waits and grows.
 
 ## How it was reviewed
 

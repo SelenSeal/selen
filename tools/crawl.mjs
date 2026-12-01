@@ -8,7 +8,7 @@ const d = `${homedir()}/.cache/puppeteer/chrome`;
 const exe = `${d}/${readdirSync(d).sort().pop()}/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
 const st = await (await fetch(BASE + "/api/status")).json();
 const { recent } = await (await fetch(BASE + "/api/txs")).json();
-const PAGES = ["/", "/explorer", `/block/${st.height}`, "/block/0", `/tx/${recent[0]?.id}`, "/wallet", "/dashboard", "/mine", "/docs", "/whitepaper", "/nope-404"];
+const PAGES = ["/", "/explorer", `/block/${st.height}`, "/block/0", `/tx/${recent[0]?.id}`, "/wallet", "/dashboard", "/mine", "/docs", "/whitepaper", "/verify", "/transparency", "/nope-404"];
 if (process.env.WORK) PAGES.push("/_pilihan/", "/_fonts/", "/_concepts/", "/_ref/");
 const SIZES = [[1440, 900], [820, 1180], [390, 844]];
 const browser = await puppeteer.launch({ executablePath: exe, headless: true });
@@ -22,12 +22,14 @@ for (const [w, h] of SIZES) for (const p of PAGES) {
   page.on("requestfailed", (r) => { if (!/\/api\/events/.test(r.url())) errs.push("failed " + r.url()); });
   page.on("response", (r) => { if (r.status() >= 400 && !(p === "/nope-404" && r.url().endsWith(p))) errs.push(`HTTP ${r.status()} ${r.url()}`); });
   await page.goto(BASE + p, { waitUntil: "networkidle2", timeout: 30000 }).catch((e) => errs.push(e.message));
-  await page.evaluate(async () => { const H = document.documentElement.scrollHeight; for (let y = 0; y <= H; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } });
+  // a page may redirect itself (e.g. /wallet → the app); wait for it to settle and evaluate again
+  const ev = async (fn) => { for (let i = 0; i < 3; i++) { try { return await page.evaluate(fn); } catch (e) { if (!/context was destroyed|navigation/i.test(e.message)) throw e; await page.waitForNetworkIdle({ idleTime: 400, timeout: 15000 }).catch(() => {}); } } return null; };
+  await ev(async () => { const H = document.documentElement.scrollHeight; for (let y = 0; y <= H; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } });
   await new Promise((r) => setTimeout(r, 400));
-  const info = await page.evaluate(() => ({
+  const info = (await ev(() => ({
     over: document.documentElement.scrollWidth - innerWidth,
     broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src),
-  }));
+  }))) || { over: 0, broken: [] };
   if (info.over > 1) errs.push(`horizontal overflow ${info.over}px`);
   if (info.broken.length) errs.push("broken img " + info.broken.join(", "));
   n++;

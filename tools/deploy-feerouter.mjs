@@ -4,10 +4,12 @@
 //   node tools/deploy-feerouter.mjs --bind 0xCA… [--team 0x…]                            at launch: bindToken, and
 //                                                                                      optionally move marketing + dev
 // The admin is the deployer (~/.config/selen/deployer.key, chmod 600, never printed). marketing and dev default to the
-// deployer until --team (or setMarketing / setDev) moves them. Writes config/feerouter-<chainId>.json.
+// deployer until --team (or setMarketing / setDev) moves them. Writes config/feerouter-<chainId>.json (or --config <file>).
+// --rpc <url> points it at another node, such as a local fork for a rehearsal.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { ethers } from "ethers";
 
 const args = process.argv.slice(2);
@@ -19,7 +21,7 @@ const RPC = opt("rpc", "https://rpc.mainnet.chain.robinhood.com");
 const provider = new ethers.JsonRpcProvider(RPC, 4663, { staticNetwork: true, cacheTimeout: -1 });
 const deployer = new ethers.Wallet(readFileSync(join(homedir(), ".config", "selen", "deployer.key"), "utf8").trim(), provider);
 const art = JSON.parse(readFileSync(new URL("../contracts/out/SelenFeeRouter.sol/SelenFeeRouter.json", import.meta.url), "utf8"));
-const out = new URL("../config/feerouter-4663.json", import.meta.url);
+const out = opt("config") ? pathToFileURL(resolve(opt("config"))) : new URL("../config/feerouter-4663.json", import.meta.url); // --config: tests on a fork
 const saved = existsSync(out) ? JSON.parse(readFileSync(out, "utf8")) : null;
 const gasPrice = (await provider.getFeeData()).gasPrice;
 const eth = (v) => `${ethers.formatEther(v)} ETH`;

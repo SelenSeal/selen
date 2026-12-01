@@ -11,7 +11,7 @@
 <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/calm.css?v=4">
 <link rel="stylesheet" href="/css/verify.css?v=2">
-<link rel="stylesheet" href="/css/transparency.css?v=1">
+<link rel="stylesheet" href="/css/transparency.css?v=2">
 <script src="/config.js"></script>
 </head>
 <body class="calm">
@@ -72,7 +72,7 @@
 <!-- the four wallets -->
 <section class="sec vf-sec" id="wallets">
   <div class="wrap">
-    <div class="tp-total"><span>Creator fees in so far</span><b id="t-in">—</b><em id="t-in-usd"></em></div>
+    <div class="tp-total"><span>Creator fees in so far</span><b id="t-in">—</b><em id="t-in-usd"></em><em class="tp-wait" id="t-pons" hidden></em></div>
     <div class="tp-cols">
       <article class="tp-col holders">
         <header><span class="tp-tag">Holders</span><span class="tp-pct"><b>18.9%</b> of creator fees · 0.7% of every trade</span></header>
@@ -80,9 +80,9 @@
         <dl>
           <dt>Waiting for the next round</dt><dd id="h-pending">—</dd>
           <dt>Payout rounds</dt><dd id="h-rounds">—</dd>
-          <dt>Next payout</dt><dd id="h-next">—</dd>
+          <dt>Next payout check</dt><dd id="h-next">—</dd>
         </dl>
-        <p>Every 30 minutes, in ETH, to every wallet worth $25 or more at this check and the one before, by token share.</p>
+        <p>Checked every 30 minutes. Paid in ETH, by token share, to every wallet worth $25 or more at this check and the one before. While the pool is too small for its gas, it waits and grows.</p>
       </article>
       <article class="tp-col burn">
         <header><span class="tp-tag">Burn</span><span class="tp-pct"><b>8.1%</b> of creator fees · 0.3% of every trade</span></header>
@@ -90,20 +90,20 @@
         <dl>
           <dt>Spent on buybacks</dt><dd id="b-spent">—</dd>
           <dt>Waiting for the next burn</dt><dd id="b-pending">—</dd>
-          <dt>Next burn</dt><dd id="b-next">—</dd>
+          <dt>Next burn check</dt><dd id="b-next">—</dd>
         </dl>
-        <p>Every 10 minutes the burn pool buys $SELEN and sends it to the dead address, where nobody can ever move it.</p>
+        <p>Checked every 10 minutes: the burn pool buys $SELEN and sends it to the dead address, where nobody can ever move it. While the pool is too small for its gas, it waits and grows.</p>
       </article>
       <article class="tp-col marketing">
         <header><span class="tp-tag">Marketing</span><span class="tp-pct"><b>54.1%</b> of creator fees · 2% of every trade</span></header>
         <div class="tp-big"><b id="m-in">—</b><span id="m-in-usd">received</span></div>
-        <dl><dt>Wallet</dt><dd><a class="tp-wallet" id="m-wallet" href="#" target="_blank" rel="noopener">—</a></dd></dl>
+        <dl><dt>Wallet</dt><dd><a class="tp-wallet" id="m-wallet" href="#" target="_blank" rel="noopener">—</a><small class="tp-same" id="m-same" hidden>the same wallet as the dev team</small></dd></dl>
         <p>Marketing, operations, new features and utility. Sent by the contract on every harvest.</p>
       </article>
       <article class="tp-col dev">
         <header><span class="tp-tag">Dev team</span><span class="tp-pct"><b>18.9%</b> of creator fees · 0.7% of every trade</span></header>
         <div class="tp-big"><b id="d-in">—</b><span id="d-in-usd">received</span></div>
-        <dl><dt>Wallet</dt><dd><a class="tp-wallet" id="d-wallet" href="#" target="_blank" rel="noopener">—</a></dd></dl>
+        <dl><dt>Wallet</dt><dd><a class="tp-wallet" id="d-wallet" href="#" target="_blank" rel="noopener">—</a><small class="tp-same" id="d-same" hidden>the same wallet as marketing</small></dd></dl>
         <p>Pays the team that builds SELEN. Sent by the contract on every harvest.</p>
       </article>
     </div>
@@ -138,6 +138,7 @@
           <li>Sold everything? You are out until you hold $25 or more again for two checks in a row.</li>
           <li>Never paid: the burn address, the pool and Pons contracts, the router, and the team and keeper wallets.</li>
           <li>A share too small to send, or a wallet that refuses ETH, stays in the pool for the next round.</li>
+          <li>The keeper's gas is paid by the team, never from the pools. A burn or payout goes out only when its gas is at most 5% of it. Until then the pool waits and grows, and nothing is lost.</li>
         </ul>
       </article>
       <article class="vf-card">
@@ -150,6 +151,7 @@
           <li>Moving the fee role to another address has to be announced on chain 7 days ahead.</li>
           <li>Anyone can trigger a harvest. The keeper only presses the buttons; it never holds the money.</li>
         </ul>
+        <div class="tp-contract"><span>Keeper</span><code id="tp-keeper"><a href="https://robinhoodchain.blockscout.com/address/0x3e0d01BAD357B847Dc0731292Fe6b03bAd9Ca2c6" target="_blank" rel="noopener">0x3e0d01BAD357B847Dc0731292Fe6b03bAd9Ca2c6</a></code><em id="tp-keeper-gas"></em></div>
         <div class="tp-contract" id="tp-contract"><span>Router</span><code id="tp-router"><a href="https://robinhoodchain.blockscout.com/address/0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349?tab=contract" target="_blank" rel="noopener">0x4b448D0560DFb4Ef12eBCeC7195aad9c13Cb1349</a></code></div>
       </article>
     </div>
@@ -179,6 +181,6 @@
   <div class="wrap footer-bot"><span>© 2026 SELEN</span><span>Testnet coins have no value.</span></div>
 </footer>
 
-<script type="module" src="/js/transparency.js?v=1"></script>
+<script type="module" src="/js/transparency.js?v=2"></script>
 </body>
 </html>

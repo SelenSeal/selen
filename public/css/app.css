@@ -124,6 +124,7 @@ tr.new td { animation: flash 1.6s ease; }
 .doc table tr:last-child td { border-bottom: 0; }
 .doc table th { font: 400 10px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fog); }
 .doc table td:first-child { color: var(--ice); font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+.doc p a, .doc li a { overflow-wrap: anywhere; }   /* full contract addresses wrap on a phone */
 .callout { border: 1px solid rgba(118, 185, 0, .5); padding: 16px 20px; margin: 16px 0; background: linear-gradient(180deg, rgba(108, 172, 0, .14), rgba(108, 172, 0, .02)); color: var(--fog); font-size: 15px; border-radius: 16px; }
 .paper { max-width: 800px; margin: 0 auto; }
 .paper .meta { font: 400 12px/1.6 var(--mono); color: var(--steel); margin: 18px 0 34px; }

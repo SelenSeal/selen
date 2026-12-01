@@ -33,9 +33,10 @@
 .tp-big { display: grid; gap: 6px; padding: 16px 0; border-block: 1px solid var(--line); }
 .tp-big b { font: 300 clamp(1.6rem, 2.2vw, 2rem)/1.1 var(--serif); letter-spacing: -.03em; color: var(--ink); overflow-wrap: anywhere; }
 .tp-big span { font-size: 14px; color: var(--body); }
-.tp-col dl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; font-size: 14px; }
+.tp-col dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: 13.5px; }
 .tp-col dt { color: var(--muted); }
-.tp-col dd { color: var(--ink); text-align: right; font-family: var(--mono); font-size: 13px; }
+.tp-col dt:not(:first-child) { margin-top: 10px; }
+.tp-col dd { color: var(--ink); font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
 .tp-col p { margin-top: auto; font-size: 13.5px; line-height: 1.55; color: var(--body); }
 .tp-wallet { color: var(--mint); border-bottom: 1px dashed rgba(155, 226, 58, .4); }
 
@@ -87,3 +88,9 @@
   .tp-seg.burn span, .tp-seg.burn { font-size: 0; }
   .tp-seg.burn b { font-size: 12px; }
 }
+
+.tp-total .tp-wait { flex-basis: 100%; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+.tp-total .tp-wait[hidden] { display: none; }
+.tp-contract em { font-style: normal; font: 400 12px/1.4 var(--mono); color: var(--muted); }
+.tp-same { display: block; margin-top: 4px; font: 400 12px/1.4 var(--sans, inherit); color: var(--muted); }
+.tp-same[hidden] { display: none; }
