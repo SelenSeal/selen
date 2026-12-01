@@ -44,3 +44,5 @@ tools/tgmod-test.mjs
 tools/id-scan.py
 tools/app-audit.mjs
 server/feekeeper.mjs
+
+tools/launch-rehearsal.mjs
